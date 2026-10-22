@@ -57,23 +57,50 @@ struct WatchRootView: View {
                     .font(.caption)
             }
             ForEach(events, id: \.id) { event in
+                let presentation = library.faceModel(for: event).presentation
+                let pair = watchCount(presentation)
                 NavigationLink {
                     WatchDetail(eventID: event.id)
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(event.name)
                             .lineLimit(1)
-                        Text(library.faceModel(for: event).presentation.countLine)
-                            .font(.caption2)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(2)
+                            .minimumScaleFactor(0.7)
+                        Spacer(minLength: 6)
+                        VStack(alignment: .trailing, spacing: 0) {
+                            Text(pair.primary)
+                                .font(.system(size: pair.primary.count > 4 ? 15 : 22, weight: .bold, design: .rounded))
+                                .monospacedDigit()
+                                .minimumScaleFactor(0.5)
+                                .lineLimit(1)
+                                .contentTransition(.numericText())
+                            if !pair.secondary.isEmpty {
+                                Text(pair.secondary)
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.7)
+                            }
+                        }
+                        .layoutPriority(1)
                     }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(event.name), \(presentation.countLine)")
                 }
-                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("watch.event")
             }
         }
         .navigationTitle(L10n.appName)
+    }
+
+    private func watchCount(_ presentation: CountdownPresentation) -> (primary: String, secondary: String) {
+        if presentation.showsToday {
+            return (L10n.todayCompact, "")
+        }
+        if presentation.clockText != nil {
+            return (presentation.compactCount, "")
+        }
+        return (String(presentation.number ?? 0), presentation.unit)
     }
 }
 

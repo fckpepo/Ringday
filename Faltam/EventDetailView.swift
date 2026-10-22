@@ -34,47 +34,29 @@ struct EventDetailView: View {
         let _ = clockTick
         let model = library.faceModel(for: event)
         let reading = library.reading(for: event)
+        let palette = EventPalette.named(event.paletteID)
         return ScrollView {
-            VStack(spacing: 20) {
-                ZStack {
-                    if let path = model.photoRelativePath, let data = PhotoStore.data(relativePath: path), let image = image(data) {
-                        image
-                            .resizable()
-                            .scaledToFill()
-                            .frame(height: 280)
-                            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-                            .overlay { Color.black.opacity(0.28) }
-                            .allowsHitTesting(false)
-                    }
-                    CountdownFace(model: model, family: .hero, vibrant: false, photo: nil)
-                        .padding(.horizontal, 8)
-                }
-                .accessibilityIdentifier("event.detail.number")
-
-                Picker(L10n.unitToggle, selection: unitBinding) {
-                    ForEach(DisplayUnit.allCases) { unit in
-                        Text(L10n.unitName(unit)).tag(unit)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .accessibilityIdentifier("unit.toggle")
-                .sensoryFeedback(.selection, trigger: library.unit)
-
-                Text(reading.target.formatted(date: .complete, time: event.hasTime ? .shortened : .omitted))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-
+            VStack(spacing: 22) {
+                hero(event, model: model, reading: reading, palette: palette)
+                unitControl(palette)
                 checklist(event)
                 shareButton
             }
-            .padding(20)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
             .padding(.bottom, 32)
         }
         .safeAreaPadding(.bottom, 12)
+        .background(alignment: .top) {
+            ZStack(alignment: .top) {
+                tintedBackdrop(event, palette: palette)
+                ConfettiView(active: confetti, colors: confettiColors(event))
+            }
+        }
+        .toolbarBackground(.hidden, for: .navigationBar)
         .navigationTitle(event.name)
         .navigationBarTitleDisplayMode(.inline)
         .faltamScrollToolbar()
-        .background(alignment: .top) { ConfettiView(active: confetti, colors: confettiColors(event)) }
         .sensoryFeedback(.success, trigger: celebrateToken)
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
@@ -144,6 +126,163 @@ struct EventDetailView: View {
         }
     }
 
+    @ScaledMetric(relativeTo: .largeTitle) private var ringSide: CGFloat = 228
+    @ScaledMetric(relativeTo: .largeTitle) private var heroNumberSize: CGFloat = 68
+
+    private func hero(_ event: CountdownEvent, model: CountdownFaceModel, reading: CountdownReading, palette: EventPalette) -> some View {
+        let presentation = model.presentation
+        let percent = Int((min(1, max(0, presentation.progress)) * 100).rounded())
+        let created = event.createdAt.formatted(date: .abbreviated, time: .omitted)
+        let when = reading.target.formatted(date: .abbreviated, time: event.hasTime ? .shortened : .omitted)
+        let design = model.theme.fontDesign
+        return VStack(spacing: 18) {
+            ZStack {
+                ProgressRing(progress: presentation.progress, color: palette.color, lineWidth: 12)
+                    .accessibilityHidden(true)
+                VStack(spacing: 0) {
+                    if presentation.showsToday {
+                        Text(presentation.kicker)
+                            .font(.system(size: heroNumberSize * 0.46, weight: .heavy, design: design))
+                            .multilineTextAlignment(.center)
+                            .minimumScaleFactor(0.4)
+                            .lineLimit(3)
+                    } else if let target = presentation.timerTarget {
+                        if !presentation.kicker.isEmpty {
+                            Text(presentation.kicker)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        Text(target, style: .timer)
+                            .font(.system(size: heroNumberSize * 0.62, weight: .heavy, design: design))
+                            .monospacedDigit()
+                            .minimumScaleFactor(0.35)
+                            .lineLimit(1)
+                            .contentTransition(.numericText())
+                    } else {
+                        if !presentation.kicker.isEmpty {
+                            Text(presentation.kicker)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        Text(detailNumber(presentation))
+                            .font(.system(size: heroNumberSize, weight: .heavy, design: design))
+                            .monospacedDigit()
+                            .minimumScaleFactor(0.35)
+                            .lineLimit(1)
+                            .contentTransition(.numericText())
+                            .animation(.snappy, value: presentation.number)
+                        if !presentation.unit.isEmpty {
+                            Text(presentation.unit)
+                                .font(.title3.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                        }
+                    }
+                }
+                .padding(.horizontal, 28)
+            }
+            .frame(width: ringSide, height: ringSide)
+            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(presentation.sentence)
+            .accessibilityIdentifier("event.detail.number")
+
+            VStack(alignment: .leading, spacing: 8) {
+                Text(L10n.waitProgress(percent))
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                GeometryReader { geo in
+                    let width = max(0, geo.size.width * min(1, max(0, presentation.progress)))
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(palette.color.opacity(0.18))
+                        Capsule().fill(palette.color).frame(width: width)
+                    }
+                }
+                .frame(height: 6)
+                .accessibilityHidden(true)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(L10n.createdOn(created))
+                    Spacer(minLength: 8)
+                    Text(when)
+                        .multilineTextAlignment(.trailing)
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private func detailNumber(_ presentation: CountdownPresentation) -> String {
+        if let clock = presentation.clockText { return clock }
+        return String(presentation.number ?? 0)
+    }
+
+    private func unitControl(_ palette: EventPalette) -> some View {
+        HStack(spacing: 4) {
+            ForEach(DisplayUnit.allCases) { unit in
+                let selected = library.unit == unit
+                Button {
+                    library.setUnit(unit)
+                } label: {
+                    Text(L10n.unitName(unit))
+                        .font(.subheadline.weight(selected ? .semibold : .regular))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                        .background {
+                            if selected {
+                                Capsule().fill(palette.color.opacity(0.28))
+                            }
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(4)
+        .faltamGlass(in: Capsule())
+        .frame(maxWidth: 420)
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(L10n.unitToggle)
+        .accessibilityIdentifier("unit.toggle")
+        .sensoryFeedback(.selection, trigger: library.unit)
+    }
+
+    @ViewBuilder
+    private func tintedBackdrop(_ event: CountdownEvent, palette: EventPalette) -> some View {
+        let wash = LinearGradient(
+            colors: [palette.color.opacity(0.4), palette.secondary.opacity(0.16), Color(uiColor: .systemBackground)],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        ZStack(alignment: .top) {
+            if let path = event.photoRelativePath, let data = PhotoStore.data(relativePath: path), let photo = image(data) {
+                photo
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 560)
+                    .clipped()
+                    .overlay { wash }
+                    .allowsHitTesting(false)
+            }
+            wash
+                .frame(height: 560)
+                .opacity(event.photoRelativePath == nil ? 1 : 0.72)
+        }
+        .frame(maxWidth: .infinity)
+        .ignoresSafeArea(edges: .top)
+    }
+
     private var shareButton: some View {
         Button { showShare = true } label: {
             Label(L10n.share, systemImage: "square.and.arrow.up")
@@ -151,10 +290,6 @@ struct EventDetailView: View {
         }
         .faltamGlassButton(prominent: true)
         .accessibilityIdentifier("share.open")
-    }
-
-    private var unitBinding: Binding<DisplayUnit> {
-        Binding(get: { library.unit }, set: { library.setUnit($0) })
     }
 
     private func checklist(_ event: CountdownEvent) -> some View {

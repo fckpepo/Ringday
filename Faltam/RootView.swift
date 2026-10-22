@@ -84,7 +84,7 @@ struct RootView: View {
         TabView(selection: $tab) {
             Tab(L10n.tabEvents, systemImage: "hourglass", value: 0) {
                 NavigationStack(path: $path) {
-                    EventListView(path: $path, showEditor: $showEditor, paywall: $paywall)
+                    EventListView(showEditor: $showEditor, paywall: $paywall)
                         .navigationDestination(for: UUID.self) { id in
                             EventDetailView(eventID: id, paywall: $paywall, highlightShare: highlightShare)
                         }

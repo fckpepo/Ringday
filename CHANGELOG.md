@@ -2,6 +2,17 @@
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.3.0] - 2026-10-22
+
+### Alterado
+
+- O detalhe abre com a cor do evento, um anel grande com a contagem no centro, uma barra fina com a data de criação, a data do evento e a porcentagem da espera, e o seletor de unidade em vidro.
+- A lista destaca a próxima contagem num card grande. As outras viram cards compactos, com o ícone na cor do evento e o número alinhado à direita.
+- O primeiro uso mostra as sugestões numa grade de duas colunas, com o símbolo do app (calendário e anel).
+- A lista vazia usa um estado vazio com o botão para criar a primeira contagem.
+- O paywall ganha uma faixa com os estilos Mínimo, Foto e Grande, desenhados com as mesmas views dos widgets. O card vitalício continua.
+- No Watch, a contagem aparece grande no fim de cada linha. O detalhe continua cabendo do 40 mm ao 49 mm.
+
 ## [0.2.0] - 2026-10-22
 
 ### Alterado

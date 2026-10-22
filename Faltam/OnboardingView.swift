@@ -5,24 +5,32 @@ struct OnboardingView: View {
     @Environment(CountdownLibrary.self) private var library
     @Binding var paywall: PaywallReason?
     var onCreate: (UUID) -> Void
+    var onCreateBlank: () -> Void = {}
+
+    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
+                appMark
+                    .frame(maxWidth: .infinity)
+                    .accessibilityHidden(true)
                 Text(L10n.suggestionTitle)
                     .font(.largeTitle.bold())
                 Text(L10n.suggestionSubtitle)
                     .font(.body)
                     .foregroundStyle(.secondary)
 
-                ForEach(EventSuggestion.all) { suggestion in
-                    Button {
-                        create(suggestion)
-                    } label: {
-                        suggestionCard(suggestion)
+                LazyVGrid(columns: columns, spacing: 12) {
+                    ForEach(EventSuggestion.all) { suggestion in
+                        Button {
+                            create(suggestion)
+                        } label: {
+                            suggestionCard(suggestion)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("suggestion.\(suggestion.id)")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("suggestion.\(suggestion.id)")
                 }
 
                 Button(L10n.createBlank) {
@@ -44,28 +52,48 @@ struct OnboardingView: View {
         .safeAreaPadding(.bottom, 8)
     }
 
-    var onCreateBlank: () -> Void = {}
+    private var appMark: some View {
+        ZStack {
+            Circle()
+                .trim(from: 0.08, to: 0.78)
+                .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .frame(width: 92, height: 92)
+                .rotationEffect(.degrees(-90))
+            Image(systemName: "calendar")
+                .font(.system(size: 40, weight: .medium))
+                .foregroundStyle(Color.accentColor)
+                .accessibilityHidden(true)
+        }
+        .frame(width: 96, height: 96)
+    }
 
     private func suggestionCard(_ suggestion: EventSuggestion) -> some View {
         let when = suggestion.date()
-        return HStack(spacing: 14) {
-            SymbolBadge(symbolRaw: suggestion.symbolRaw, font: .largeTitle)
-                .frame(width: 56, height: 56)
-                .faltamGlass(in: RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(suggestion.title)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
-                Text(when.formatted(date: .abbreviated, time: .omitted))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
+        let palette = EventPalette.named(suggestion.paletteID)
+        return VStack(alignment: .leading, spacing: 10) {
+            SymbolBadge(symbolRaw: suggestion.symbolRaw, font: .title2)
+                .frame(width: 48, height: 48)
+                .background(palette.color, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .accessibilityHidden(true)
+            Text(suggestion.title)
+                .font(.headline)
+                .foregroundStyle(.primary)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .multilineTextAlignment(.leading)
+            Text(when.formatted(date: .abbreviated, time: .omitted))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
             Image(systemName: "plus.circle.fill")
-                .font(.title2)
-                .foregroundStyle(EventPalette.named(suggestion.paletteID).color)
+                .font(.body)
+                .foregroundStyle(palette.color)
+                .accessibilityHidden(true)
         }
         .padding(12)
+        .frame(maxWidth: .infinity, minHeight: 148, alignment: .topLeading)
         .faltamGlass(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 

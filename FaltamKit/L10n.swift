@@ -50,7 +50,8 @@ public enum L10n {
     public static var suggestionNewYear: String { t("suggestion.newyear", "Fim do ano") }
     public static var createBlank: String { t("onboarding.custom", "Criar do zero") }
     public static var listEmptyTitle: String { t("list.empty.title", "Nada no calendário ainda") }
-    public static var listEmptyBody: String { t("list.empty.body", "Crie uma contagem ou escolha uma sugestão.") }
+    public static var listEmptyBody: String { t("list.empty.body", "Crie a primeira contagem.") }
+    public static var listNext: String { t("list.next", "Próximo") }
     public static var sectionToday: String { t("list.today", "Hoje") }
     public static var sectionUpcoming: String { t("list.upcoming", "Em breve") }
     public static var sectionPast: String { t("list.past", "Passados") }
@@ -236,6 +237,14 @@ public enum L10n {
 
     public static func progressPercent(_ percent: Int, locale: Locale = .current) -> String {
         String(format: t("progress.percent", "%d%%", locale: locale), locale: locale, percent)
+    }
+
+    public static func createdOn(_ date: String, locale: Locale = .current) -> String {
+        String(format: t("detail.created", "Criado em %@", locale: locale), locale: locale, date)
+    }
+
+    public static func waitProgress(_ percent: Int, locale: Locale = .current) -> String {
+        String(format: t("detail.wait", "%d%% da espera", locale: locale), locale: locale, percent)
     }
 
     public static func notificationBody(daysBefore: Int, name: String, locale: Locale = .current) -> String {

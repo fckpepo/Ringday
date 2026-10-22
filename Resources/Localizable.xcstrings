@@ -3297,43 +3297,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crie uma contagem ou escolha uma sugestão."
+            "value": "Crie a primeira contagem."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create a countdown or pick a suggestion."
+            "value": "Create your first countdown."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crea una cuenta o elige una sugerencia."
+            "value": "Crea la primera cuenta."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "创建一个倒计时，或选择一个建议。"
+            "value": "创建第一个倒计时。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "カウントを作るか、候補から選んでください。"
+            "value": "最初のカウントを作りましょう。"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erstelle einen Countdown oder wähle einen Vorschlag."
+            "value": "Erstelle deinen ersten Countdown."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Créez un compte ou choisissez une suggestion."
+            "value": "Créez le premier compte."
           }
         }
       }
@@ -9444,6 +9444,147 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les prochains comptes font partie du déverrouillage."
+          }
+        }
+      }
+    },
+    "list.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up next"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一个"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À venir"
+          }
+        }
+      }
+    },
+    "detail.created": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Criado em %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Created %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Creado el %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "创建于 %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ に作成"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstellt am %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créé le %@"
+          }
+        }
+      }
+    },
+    "detail.wait": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d%% da espera"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d%% of the wait"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d%% de la espera"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已过 %d%%"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "待ちの %d%%"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d %% der Wartezeit"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d %% de l’attente"
           }
         }
       }

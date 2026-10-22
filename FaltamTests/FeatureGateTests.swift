@@ -46,6 +46,37 @@ final class FeatureGateTests: XCTestCase {
         }
     }
 
+    func testFourthActiveCountdownAndListedFeatures() {
+        XCTAssertTrue(FeatureGate.canCreate(activeCount: 2, isUnlocked: false))
+        XCTAssertFalse(FeatureGate.canCreate(activeCount: 3, isUnlocked: false))
+        XCTAssertTrue(FeatureGate.canCreate(activeCount: 3, isUnlocked: true))
+        XCTAssertFalse(FeatureGate.countsTowardLimit(.past))
+        XCTAssertTrue(FeatureGate.countsTowardLimit(.today))
+        XCTAssertTrue(FeatureGate.countsTowardLimit(.upcoming))
+
+        let pro: Set<Feature> = [
+            .unlimitedEvents, .watch, .minimalStyle, .photoStyle, .boldStyle,
+            .photoBackground, .themes, .liveActivity, .customMilestones,
+            .checklists, .upcomingWidget, .cleanShare
+        ]
+        XCTAssertEqual(Set(Feature.allCases.filter(\.isPro)), pro)
+        for feature in pro {
+            XCTAssertFalse(Entitlement.allows(feature, isUnlocked: false))
+            XCTAssertFalse(FeatureGate.allows(feature, isUnlocked: false))
+            XCTAssertTrue(Entitlement.allows(feature, isUnlocked: true))
+            XCTAssertTrue(FeatureGate.allows(feature, isUnlocked: true))
+        }
+        XCTAssertFalse(Feature.classicStyle.isPro)
+        XCTAssertFalse(Feature.ringStyle.isPro)
+        XCTAssertTrue(Entitlement.allows(.classicStyle, isUnlocked: false))
+        XCTAssertTrue(Entitlement.allows(.ringStyle, isUnlocked: false))
+        XCTAssertTrue(WidgetStyle.classic.isFree)
+        XCTAssertTrue(WidgetStyle.ring.isFree)
+        XCTAssertFalse(WidgetStyle.minimal.isFree)
+        XCTAssertFalse(WidgetStyle.photo.isFree)
+        XCTAssertFalse(WidgetStyle.bold.isFree)
+    }
+
     func testRecurrenceRollsWithoutUnlock() {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
