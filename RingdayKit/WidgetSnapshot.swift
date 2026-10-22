@@ -134,6 +134,22 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     public var styleRaw: String
     public var updatedAt: Date
 
+    public init(
+        events: [WidgetEvent],
+        isUnlocked: Bool,
+        themeID: String,
+        unitRaw: String,
+        styleRaw: String,
+        updatedAt: Date
+    ) {
+        self.events = events
+        self.isUnlocked = isUnlocked
+        self.themeID = themeID
+        self.unitRaw = unitRaw
+        self.styleRaw = styleRaw
+        self.updatedAt = updatedAt
+    }
+
     public static let storageKey = "widget.snapshot.v1"
 
     public static var empty: WidgetSnapshot {

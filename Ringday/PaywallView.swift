@@ -12,6 +12,7 @@ enum PaywallReason: String, Identifiable {
     case upcoming
     case checklist
     case generic
+    case achievements
     case screenshot
 
     var id: String { rawValue }
@@ -21,6 +22,7 @@ enum PaywallReason: String, Identifiable {
         case .limit: L10n.reasonLimit
         case .style: L10n.reasonStyle
         case .upcoming: L10n.reasonUpcoming
+        case .achievements: L10n.reasonAchievements
         default: L10n.reasonGeneric
         }
     }
@@ -58,6 +60,7 @@ struct PaywallView: View {
                     benefit("checklist", L10n.pitchChecklist)
                     benefit("list.bullet", L10n.pitchUpcoming)
                     benefit("square.and.arrow.up", L10n.pitchShare)
+                    benefit("medal.fill", L10n.pitchAchievements)
                 }
 
                 lifetimeCard

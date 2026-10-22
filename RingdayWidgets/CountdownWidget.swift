@@ -30,6 +30,9 @@ struct CountdownProvider: AppIntentTimelineProvider {
     func timeline(for configuration: CountdownWidgetIntent, in context: Context) async -> Timeline<CountdownEntry> {
         let calendar = Calendar.current
         let now = Date()
+        if !context.isPreview {
+            AchievementRefresh.evaluateWidgetSnapshot(WidgetSnapshot.load(), now: now, calendar: calendar)
+        }
         let entries = (0..<48).compactMap { hour -> CountdownEntry? in
             guard let date = calendar.date(byAdding: .hour, value: hour, to: now) else { return nil }
             return entry(for: configuration, date: date, preview: false)

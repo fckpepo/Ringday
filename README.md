@@ -49,6 +49,7 @@ A compra única é `io.mietto.ringday.pro`. O paywall só aparece num momento na
 | Live Activity e Dynamic Island | — | Sim |
 | Lista de preparo | — | Sim |
 | Widget Próximas | — | As 3 próximas contagens |
+| Conquistas | Marcas da contagem crescente (1, 7, 30, 100, 180, 365 dias e cada ano a partir de 2), “Chegou o dia!” e “Faltam 10 dias” | Galeria completa: antecedência de 100, 365 e 1000 dias, “Faltam 100/30 dias”, “Falta 1 dia”, primeira contagem, primeiro dia, 5 e 10 eventos, recorrente por um ano, widget, primeiro compartilhamento e 7 dias seguidos |
 
 O relógio, sem a compra, mostra “Desbloqueie no iPhone”. A compra é conferida pelo StoreKit no relógio e também chega pelo WatchConnectivity. As fotos ficam no iPhone.
 

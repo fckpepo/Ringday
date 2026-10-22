@@ -7,6 +7,7 @@ struct EventListView: View {
     @Binding var showEditor: Bool
     @Binding var paywall: PaywallReason?
     @State private var editorID: UUID?
+    @State private var showAchievements = false
     @ScaledMetric(relativeTo: .title) private var heroCountSize: CGFloat = 52
     @ScaledMetric(relativeTo: .title2) private var rowCountSize: CGFloat = 28
 
@@ -15,6 +16,15 @@ struct EventListView: View {
             .navigationTitle(L10n.appName)
             .ringdayScrollToolbar()
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showAchievements = true
+                    } label: {
+                        Image(systemName: "medal.fill")
+                    }
+                    .accessibilityIdentifier("achievements.open")
+                    .accessibilityLabel(L10n.achievementOpen)
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         beginCreate()
@@ -24,6 +34,9 @@ struct EventListView: View {
                     .accessibilityIdentifier("event.add")
                     .accessibilityLabel(L10n.add)
                 }
+            }
+            .navigationDestination(isPresented: $showAchievements) {
+                AchievementsView(paywall: $paywall)
             }
             .sheet(isPresented: $showEditor) {
                 NavigationStack {

@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		03C20362E84CD9B280419D2E /* RingdayWatchWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 0D184B1A3A98049989332A4E /* RingdayWatchWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		0E2E526E679306A543D75B6B /* AchievementEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A9E77A11FDC3A03B80FE4CC /* AchievementEngineTests.swift */; };
 		0ECE6B367E1B1237DA0A6758 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F53735B3EB8876C0170D0AD /* RootView.swift */; };
 		11ED7BE6C63DE636261433D3 /* CalendarImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70702A892D7332783CE8A5D0 /* CalendarImportView.swift */; };
 		1D58E1C2A6AC207ECD96CF54 /* WidgetStylePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC7CF0A29C14E39C2F092A85 /* WidgetStylePreview.swift */; };
@@ -34,6 +35,7 @@
 		5099B1C4E0E90A5D9656C318 /* EventEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3815AB404438408AF13902FF /* EventEditorView.swift */; };
 		532F0F30317CF62A2E5ABA53 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8F6244261D9683428CC9485C /* InfoPlist.xcstrings */; };
 		5C6F8D17E442022EA8F5E23E /* RingdayWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E61613F6A599D1C924252BB5 /* RingdayWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5CDC30A40B00A820928DFDDE /* WatchAchievementsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C1272EAFB2DFB6DA0FC3D5E /* WatchAchievementsView.swift */; };
 		5D4C0EB4B1B8301F061CDA69 /* Ringday.icon in Resources */ = {isa = PBXBuildFile; fileRef = F42E8FD54FB1706869D94A2F /* Ringday.icon */; };
 		5EFDAF8160E68F5FB283F771 /* RingdayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8CF131C6A894555BCC66031E /* RingdayKit.framework */; };
 		602D3CD5F05D525AB2AA1BD7 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 8F6244261D9683428CC9485C /* InfoPlist.xcstrings */; };
@@ -75,11 +77,13 @@
 		D42D154672C794E11F09DA54 /* PhotoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7B786A18103815D5C3CE2A9 /* PhotoStore.swift */; };
 		D51285F38401DEA06AB536EB /* CountdownWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38462D41048CC8472BEADC05 /* CountdownWidget.swift */; };
 		D74759F055FAE22F7B7E5967 /* CountdownFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = D08AB0DC17FD3974C3729313 /* CountdownFace.swift */; };
+		D79EADE6CE9CFBAB0807D428 /* AchievementsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A4A26EF08705290977DC107 /* AchievementsView.swift */; };
 		D7E3406CF595DD588D4FC6AC /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 776A8AD7C85173944CC3385C /* Localizable.xcstrings */; };
 		D9E19DD0988FB20CD45A555A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 02C681BED70AA784E687D1A4 /* Assets.xcassets */; };
 		DCC3547FE8E94FFC6D639CD2 /* ComplicationWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCA07B847972CA9FFA8D2038 /* ComplicationWidget.swift */; };
 		DE4AD11E88D58719F9D407FC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 72C217AF6AFC6B0259AB6FA0 /* Assets.xcassets */; };
 		E4FE07FCED4A9FA96A9A12BA /* RingdayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8CF131C6A894555BCC66031E /* RingdayKit.framework */; };
+		EA629B931EB6B008B38A0A52 /* Achievements.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8FFEE40B218430A50782DE8 /* Achievements.swift */; };
 		EBE4AFFFF14DCAB462F563C3 /* RingdayKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8CF131C6A894555BCC66031E /* RingdayKit.framework */; };
 		F09862E1ECFB5983C8DEECF1 /* PersistenceStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFEF0CA8B558D64B57E67AD0 /* PersistenceStoreTests.swift */; };
 		F33A71028FB46E32492BBAA5 /* Presentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C13E8ABFB8E4576518B4297 /* Presentation.swift */; };
@@ -194,6 +198,7 @@
 		0216275DAAD5B9CF4F345838 /* ActivityFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityFace.swift; sourceTree = "<group>"; };
 		02C681BED70AA784E687D1A4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		0999694BD5F4590F5120C7A8 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		0C1272EAFB2DFB6DA0FC3D5E /* WatchAchievementsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchAchievementsView.swift; sourceTree = "<group>"; };
 		0D184B1A3A98049989332A4E /* RingdayWatchWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = RingdayWatchWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		0D66F133535EFD243A41C6BE /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		0F6A41FCA4B113A71BADD193 /* Ringday.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Ringday.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -209,6 +214,7 @@
 		329B1A7390BDED3C3E12B1FE /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
 		3815AB404438408AF13902FF /* EventEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventEditorView.swift; sourceTree = "<group>"; };
 		38462D41048CC8472BEADC05 /* CountdownWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownWidget.swift; sourceTree = "<group>"; };
+		4A4A26EF08705290977DC107 /* AchievementsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementsView.swift; sourceTree = "<group>"; };
 		4FF99BDC4784580EBC81EF7B /* WatchLaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLaunchTests.swift; sourceTree = "<group>"; };
 		61DA183770164D99A1B95390 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		65F94B9CC65A8157A4F83352 /* AppGroup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGroup.swift; sourceTree = "<group>"; };
@@ -227,6 +233,7 @@
 		822BBFD7526695AB3F177509 /* WatchRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRootView.swift; sourceTree = "<group>"; };
 		85EE12DA325F96A5582AED8C /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
 		890BBBDE57F3495D090F8D24 /* WidgetGalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetGalleryView.swift; sourceTree = "<group>"; };
+		8A9E77A11FDC3A03B80FE4CC /* AchievementEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementEngineTests.swift; sourceTree = "<group>"; };
 		8CF131C6A894555BCC66031E /* RingdayKit.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = RingdayKit.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		8F6244261D9683428CC9485C /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		979EDEDE542CE0E6511FDE14 /* CountdownIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownIntents.swift; sourceTree = "<group>"; };
@@ -234,6 +241,7 @@
 		9D3341F71C01EBABAC58B265 /* ActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityAttributes.swift; sourceTree = "<group>"; };
 		9F53735B3EB8876C0170D0AD /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		A1A9D171835FF1486046B586 /* Ringday.storekit */ = {isa = PBXFileReference; path = Ringday.storekit; sourceTree = "<group>"; };
+		A8FFEE40B218430A50782DE8 /* Achievements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Achievements.swift; sourceTree = "<group>"; };
 		AEC02ECA95F133BB8136206B /* LocalizationCoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationCoverageTests.swift; sourceTree = "<group>"; };
 		B0DC8A6998B4966CAE97B0B0 /* FeatureGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureGateTests.swift; sourceTree = "<group>"; };
 		B3C929A4A4EED54DC2806379 /* CountdownMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownMathTests.swift; sourceTree = "<group>"; };
@@ -320,6 +328,7 @@
 				02C681BED70AA784E687D1A4 /* Assets.xcassets */,
 				E027EDC65A933E1957AEFC26 /* Info.plist */,
 				F768FE41D146FB9F84583A93 /* RingdayWatchApp.swift */,
+				0C1272EAFB2DFB6DA0FC3D5E /* WatchAchievementsView.swift */,
 				B8903B4E84C1903FB2D93235 /* WatchGalleryView.swift */,
 				822BBFD7526695AB3F177509 /* WatchRootView.swift */,
 				6C1018BFEE081B25CA015840 /* WatchSync.swift */,
@@ -330,6 +339,7 @@
 		65DCEC1DB097EA2D5F5A7D09 /* RingdayKit */ = {
 			isa = PBXGroup;
 			children = (
+				A8FFEE40B218430A50782DE8 /* Achievements.swift */,
 				9D3341F71C01EBABAC58B265 /* ActivityAttributes.swift */,
 				0216275DAAD5B9CF4F345838 /* ActivityFace.swift */,
 				65F94B9CC65A8157A4F83352 /* AppGroup.swift */,
@@ -402,6 +412,7 @@
 		A64BB795EE4E42B8EA52FC07 /* Ringday */ = {
 			isa = PBXGroup;
 			children = (
+				4A4A26EF08705290977DC107 /* AchievementsView.swift */,
 				329B1A7390BDED3C3E12B1FE /* AppShortcuts.swift */,
 				BACBFC25F12E991A4004F00F /* Assets.xcassets */,
 				70702A892D7332783CE8A5D0 /* CalendarImportView.swift */,
@@ -438,6 +449,7 @@
 		CE599DFC083766F4F29A88E4 /* RingdayTests */ = {
 			isa = PBXGroup;
 			children = (
+				8A9E77A11FDC3A03B80FE4CC /* AchievementEngineTests.swift */,
 				C6F56D376A13CB4AE738FC07 /* BrandContrastTests.swift */,
 				B3C929A4A4EED54DC2806379 /* CountdownMathTests.swift */,
 				B0DC8A6998B4966CAE97B0B0 /* FeatureGateTests.swift */,
@@ -743,6 +755,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D79EADE6CE9CFBAB0807D428 /* AchievementsView.swift in Sources */,
 				932EBEC0256256A3B27389F5 /* AppShortcuts.swift in Sources */,
 				11ED7BE6C63DE636261433D3 /* CalendarImportView.swift in Sources */,
 				29165D06F002DC891223529C /* ConfettiView.swift in Sources */,
@@ -779,6 +792,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				39E40388D92A927DF869B418 /* RingdayWatchApp.swift in Sources */,
+				5CDC30A40B00A820928DFDDE /* WatchAchievementsView.swift in Sources */,
 				6972C5CC4CDAFFB5F393C5AD /* WatchGalleryView.swift in Sources */,
 				6E43109247F3D9CDA14D248D /* WatchRootView.swift in Sources */,
 				8F401B84A6372F7090BBF736 /* WatchSync.swift in Sources */,
@@ -789,6 +803,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0E2E526E679306A543D75B6B /* AchievementEngineTests.swift in Sources */,
 				2999B82D87ADAD623349C685 /* BrandContrastTests.swift in Sources */,
 				39EE0189E3D53E3BCA42282D /* CountdownMathTests.swift in Sources */,
 				BD2708E37005C4A5F403D2E5 /* FeatureGateTests.swift in Sources */,
@@ -804,6 +819,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EA629B931EB6B008B38A0A52 /* Achievements.swift in Sources */,
 				2050574672A90D346EF1D7F7 /* ActivityAttributes.swift in Sources */,
 				9C13BAABDB1A03721AF2859A /* ActivityFace.swift in Sources */,
 				73B18855AF2C6BB605CACC52 /* AppGroup.swift in Sources */,
@@ -1127,7 +1143,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.5.3;
+				MARKETING_VERSION = 0.6.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1220,7 +1236,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.5.3;
+				MARKETING_VERSION = 0.6.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

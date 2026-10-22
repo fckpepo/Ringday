@@ -56,6 +56,15 @@ struct SettingsView: View {
             }
 
             Section {
+                NavigationLink {
+                    AchievementsView(paywall: $paywall)
+                } label: {
+                    Label(L10n.achievements, systemImage: "medal.fill")
+                }
+                .accessibilityIdentifier("achievements.open")
+            }
+
+            Section {
                 Button {
                     if entitlements.hasAccess {
                         // Live Activity starts on its own inside the last day.

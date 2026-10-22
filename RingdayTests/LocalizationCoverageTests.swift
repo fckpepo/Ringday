@@ -9,7 +9,12 @@ final class LocalizationCoverageTests: XCTestCase {
         "countup.years %lld",
         "countup.year.phrase %lld %@",
         "countup.notif.phrase %lld %@",
-        "countup.notif.year %lld %@"
+        "countup.notif.year %lld %@",
+        "ach.countup.day %lld",
+        "ach.countup.year %lld",
+        "ach.remaining %lld",
+        "ach.ahead %lld",
+        "ach.celebrate.more %lld"
     ]
     private let dayWordKeys = [
         "unit.days.one",

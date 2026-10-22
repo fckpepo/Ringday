@@ -23,8 +23,12 @@ struct RingdayWatchApp: App {
             library.seedDemoIfEmpty()
             library.localizeDemoNames()
         }
+        if LaunchFlags.demoAchievements {
+            library.seedDemoAchievements()
+        }
         library.setUnlocked(entitlements.hasAccess)
         WatchSync.shared.attach(library, entitlements: entitlements)
+        library.refreshAchievements(recordOpen: false)
         _library = State(initialValue: library)
         _entitlements = State(initialValue: entitlements)
     }

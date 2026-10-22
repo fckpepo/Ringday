@@ -152,7 +152,9 @@ public enum L10n {
     public static var pitchRecurrence: String { t("pay.pitch.recurrence", "Aniversários e contas que se renovam sozinhos.") }
     public static var pitchChecklist: String { t("pay.pitch.checklist", "Lista de preparo para cada evento.") }
     public static var pitchShare: String { t("pay.pitch.share", "Card de compartilhamento sem marca d'água.") }
+    public static var pitchAchievements: String { t("pay.pitch.achievements", "Conquistas: marcas da contagem crescente, o dia do evento e os 10 dias são grátis. O resto da galeria abre com o Pro.") }
     public static var reasonLimit: String { t("pay.reason.limit", "Uma contagem ativa, regressiva ou crescente, faz parte do app grátis. O desbloqueio tira o limite.") }
+    public static var reasonAchievements: String { t("pay.reason.achievements", "Esta conquista faz parte do Ringday Pro. As marcas da contagem crescente, o dia do evento e os 10 dias continuam grátis.") }
     public static var reasonStyle: String { t("pay.reason.style", "Este estilo faz parte do desbloqueio.") }
     public static var reasonUpcoming: String { t("pay.reason.upcoming", "O widget Próximas faz parte do desbloqueio.") }
     public static var reasonGeneric: String { t("pay.reason.generic", "Este recurso faz parte do desbloqueio.") }
@@ -336,6 +338,99 @@ public enum L10n {
     public static func countUpYearNotification(_ count: Int, name: String, locale: Locale = .current) -> String {
         let title = phraseTitle(name)
         return String(localized: "countup.notif.year \(count) \(title)", bundle: bundle(for: locale), locale: locale)
+    }
+
+    public static var achievements: String { t("ach.title", "Conquistas") }
+    public static var achievementOpen: String { t("ach.open", "Conquistas") }
+    public static var achievementSectionCountUp: String { t("ach.section.countup", "Contagem crescente") }
+    public static var achievementSectionCountdown: String { t("ach.section.countdown", "Contagem regressiva") }
+    public static var achievementSectionGeneral: String { t("ach.section.general", "Geral") }
+    public static var achievementLocked: String { t("ach.locked", "Bloqueada") }
+    public static var achievementEarned: String { t("ach.earned", "Conquistada") }
+    public static var achievementPending: String { t("ach.pending", "Ainda não") }
+    public static var achievementFooter: String { t("ach.footer", "As marcas da contagem crescente, “Chegou o dia!” e “Faltam 10 dias” são grátis. As outras abrem com o Pro.") }
+    public static var achievementCelebrate: String { t("ach.celebrate.kicker", "Nova conquista") }
+    public static var achievementContinue: String { t("ach.celebrate.continue", "Continuar") }
+    public static var achievementWatchEmpty: String { t("ach.watch.empty", "Nenhuma conquista ainda") }
+    public static var achievementFirstCreated: String { t("ach.firstCreated", "Primeira contagem") }
+    public static var achievementFirstReached: String { t("ach.firstReached", "Primeiro dia alcançado") }
+    public static var achievementCompleted5: String { t("ach.completed.5", "5 eventos concluídos") }
+    public static var achievementCompleted10: String { t("ach.completed.10", "10 eventos concluídos") }
+    public static var achievementRecurringYear: String { t("ach.recurringYear", "Recorrente por um ano") }
+    public static var achievementWidget: String { t("ach.widget", "Widget adicionado") }
+    public static var achievementShare: String { t("ach.share", "Primeiro compartilhamento") }
+    public static var achievementStreak: String { t("ach.streak7", "7 dias seguidos") }
+    public static var achievementArrived: String { t("ach.remaining.arrived", "Chegou o dia!") }
+
+    public static func achievementCountUpDay(_ count: Int, locale: Locale = .current) -> String {
+        String(localized: "ach.countup.day \(count)", bundle: bundle(for: locale), locale: locale)
+    }
+
+    public static func achievementCountUpYear(_ count: Int, locale: Locale = .current) -> String {
+        String(localized: "ach.countup.year \(count)", bundle: bundle(for: locale), locale: locale)
+    }
+
+    public static func achievementRemaining(_ count: Int, locale: Locale = .current) -> String {
+        String(localized: "ach.remaining \(count)", bundle: bundle(for: locale), locale: locale)
+    }
+
+    public static func achievementAhead(_ count: Int, locale: Locale = .current) -> String {
+        String(localized: "ach.ahead \(count)", bundle: bundle(for: locale), locale: locale)
+    }
+
+    public static func achievementMore(_ count: Int, locale: Locale = .current) -> String {
+        String(localized: "ach.celebrate.more \(count)", bundle: bundle(for: locale), locale: locale)
+    }
+
+    public static func achievementTitle(_ id: String, locale: Locale = .current) -> String {
+        if let days = AchievementID.countUpDayValue(id) {
+            return achievementCountUpDay(days, locale: locale)
+        }
+        if let years = AchievementID.countUpYearValue(id) {
+            return achievementCountUpYear(years, locale: locale)
+        }
+        if let days = AchievementID.remainingValue(id) {
+            if days == 0 { return t("ach.remaining.arrived", "Chegou o dia!", locale: locale) }
+            return achievementRemaining(days, locale: locale)
+        }
+        if let days = AchievementID.aheadValue(id) {
+            return achievementAhead(days, locale: locale)
+        }
+        switch id {
+        case AchievementID.firstCreated: return t("ach.firstCreated", "Primeira contagem", locale: locale)
+        case AchievementID.firstReached: return t("ach.firstReached", "Primeiro dia alcançado", locale: locale)
+        case AchievementID.completed5: return t("ach.completed.5", "5 eventos concluídos", locale: locale)
+        case AchievementID.completed10: return t("ach.completed.10", "10 eventos concluídos", locale: locale)
+        case AchievementID.recurringYear: return t("ach.recurringYear", "Recorrente por um ano", locale: locale)
+        case AchievementID.widget: return t("ach.widget", "Widget adicionado", locale: locale)
+        case AchievementID.share: return t("ach.share", "Primeiro compartilhamento", locale: locale)
+        case AchievementID.streak7: return t("ach.streak7", "7 dias seguidos", locale: locale)
+        default: return id
+        }
+    }
+
+    public static func achievementSymbol(_ id: String) -> String {
+        if AchievementID.countUpYearValue(id) != nil { return "medal.fill" }
+        if AchievementID.countUpDayValue(id) != nil { return "calendar" }
+        if let days = AchievementID.remainingValue(id) {
+            return days == 0 ? "flag.fill" : "hourglass"
+        }
+        if AchievementID.aheadValue(id) != nil { return "calendar.badge.plus" }
+        switch id {
+        case AchievementID.firstCreated: return "plus.circle.fill"
+        case AchievementID.firstReached: return "flag.fill"
+        case AchievementID.completed5, AchievementID.completed10: return "checkmark.seal.fill"
+        case AchievementID.recurringYear: return "arrow.triangle.2.circlepath"
+        case AchievementID.widget: return "square.grid.2x2.fill"
+        case AchievementID.share: return "square.and.arrow.up"
+        case AchievementID.streak7: return "flame.fill"
+        default: return "medal.fill"
+        }
+    }
+
+    /// Count-up badges use coral. Countdown and general badges use blue.
+    public static func achievementUsesBlue(_ id: String) -> Bool {
+        !id.hasPrefix("countup.")
     }
 
     public static func countUpNext(_ mark: String, locale: Locale = .current) -> String {

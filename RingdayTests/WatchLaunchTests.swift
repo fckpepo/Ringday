@@ -6,6 +6,7 @@ final class WatchLaunchTests: XCTestCase {
         XCTAssertEqual(WatchLaunch.route(screen: "watchgallery", hasAccess: false, didCheck: false), .gallery)
         XCTAssertEqual(WatchLaunch.route(screen: "widgets", hasAccess: false, didCheck: true), .gallery)
         XCTAssertEqual(WatchLaunch.route(screen: "detail", hasAccess: false, didCheck: false), .detail)
+        XCTAssertEqual(WatchLaunch.route(screen: "achievements", hasAccess: false, didCheck: false), .achievements)
         XCTAssertEqual(WatchLaunch.route(screen: "list", hasAccess: false, didCheck: false), .list)
         XCTAssertEqual(WatchLaunch.route(screen: "settings", hasAccess: false, didCheck: false), .list)
         XCTAssertEqual(WatchLaunch.route(screen: nil, hasAccess: false, didCheck: false), .checking)

@@ -34,6 +34,16 @@ public enum LaunchFlags {
     public static var unlocked: Bool { flag("-unlocked") }
     public static var skipOnboarding: Bool { flag("-skipOnboarding") }
     public static var forceOnboarding: Bool { flag("-onboarding") }
+    /// Unlocks a mixed set of badges for screenshots. They are stored as already celebrated.
+    public static var demoAchievements: Bool { flag("-demoAchievements") }
+    /// Shows the celebration overlay for one badge id, such as `-celebrate general.streak7`.
+    public static var celebrate: String? {
+        #if DEBUG
+        value(after: "-celebrate")
+        #else
+        nil
+        #endif
+    }
 
     public static var tab: Int? {
         #if DEBUG
@@ -43,9 +53,9 @@ public enum LaunchFlags {
         #endif
     }
 
-    /// Screenshot routing: list, detail, editor, paywall, addSecond, settings, onboarding, checklist, share, widgets.
+    /// Screenshot routing: list, detail, editor, paywall, addSecond, settings, onboarding, checklist, share, widgets, achievements.
     /// `paywall` and `addSecond` open the paywall for a second free item.
-    /// The Watch app accepts `watchgallery` and `detail`, and any other screen opens the event list.
+    /// The Watch app accepts `watchgallery`, `detail`, and `achievements`. Any other screen opens the event list.
     public static var screen: String? {
         #if DEBUG
         value(after: "-screen")
@@ -86,6 +96,7 @@ public enum LaunchFlags {
 public enum WatchLaunchRoute: Equatable, Sendable {
     case gallery
     case detail
+    case achievements
     case list
     case locked
     case checking
@@ -99,7 +110,7 @@ public enum WatchLaunch {
     }
 
     /// `watchgallery` and `widgets` show complications. `detail` opens an event.
-    /// Any other screenshot screen shows the list, including while the watch is locked.
+    /// `achievements` lists earned badges. Any other screenshot screen shows the list, including while the watch is locked.
     public static func route(screen raw: String?, hasAccess: Bool, didCheck: Bool) -> WatchLaunchRoute {
         if let screen = screen(raw) {
             switch screen {
@@ -107,6 +118,8 @@ public enum WatchLaunch {
                 return .gallery
             case "detail":
                 return .detail
+            case "achievements":
+                return .achievements
             default:
                 return .list
             }

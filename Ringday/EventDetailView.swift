@@ -112,6 +112,7 @@ struct EventDetailView: View {
             if highlightShare, !didOpenShare {
                 didOpenShare = true
                 showShare = true
+                library.noteShare()
             }
             guard library.shouldCelebrate(event) else { return }
             confetti = true
@@ -319,7 +320,10 @@ struct EventDetailView: View {
     }
 
     private var shareButton: some View {
-        Button { showShare = true } label: {
+        Button {
+            showShare = true
+            library.noteShare()
+        } label: {
             Label(L10n.share, systemImage: "square.and.arrow.up")
                 .frame(maxWidth: .infinity)
         }

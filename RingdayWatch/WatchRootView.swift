@@ -20,6 +20,8 @@ struct WatchRootView: View {
                 } else {
                     list
                 }
+            case .achievements:
+                WatchAchievementsView()
             case .list:
                 list
             case .locked:
@@ -73,6 +75,14 @@ struct WatchRootView: View {
         let countUps = afterLead.prefix { $0.kind == .countUp }
         let tail = afterLead.dropFirst(countUps.count)
         return List {
+            Section {
+                NavigationLink {
+                    WatchAchievementsView()
+                } label: {
+                    Label(L10n.achievements, systemImage: "medal.fill")
+                }
+                .accessibilityIdentifier("watch.achievements.open")
+            }
             if ordered.isEmpty {
                 Text(L10n.widgetEmpty)
                     .font(.caption)

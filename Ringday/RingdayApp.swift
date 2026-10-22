@@ -18,6 +18,9 @@ struct RingdayApp: App {
             library.seedDemoIfEmpty()
             library.localizeDemoNames()
         }
+        if LaunchFlags.demoAchievements {
+            library.seedDemoAchievements()
+        }
         if LaunchFlags.skipOnboarding {
             library.setOnboardingComplete(true)
         }
@@ -26,6 +29,7 @@ struct RingdayApp: App {
         }
         library.setUnlocked(entitlements.hasAccess)
         PhoneSync.shared.attach(library)
+        library.refreshAchievements(recordOpen: true)
         _library = State(initialValue: library)
         _entitlements = State(initialValue: entitlements)
     }

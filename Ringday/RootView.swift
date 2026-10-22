@@ -1,5 +1,14 @@
 import SwiftUI
+import WidgetKit
 import RingdayKit
+
+private struct AchievementCelebrationModel: Identifiable {
+    var featuredID: String
+    var unlockedAt: Date
+    var more: Int
+    var markIDs: [String]
+    var id: String { featuredID }
+}
 
 struct RootView: View {
     @Environment(CountdownLibrary.self) private var library
@@ -10,6 +19,7 @@ struct RootView: View {
     @State private var showEditor = LaunchFlags.screen == "editor"
     @State private var paywall: PaywallReason? = LaunchFlags.showsLimitPaywall ? .limit : nil
     @State private var showImporter = false
+    @State private var celebration: AchievementCelebrationModel?
 
     private var highlightShare: Bool { LaunchFlags.screen == "share" }
 
@@ -24,8 +34,25 @@ struct RootView: View {
                 NavigationStack {
                     WidgetGalleryView()
                 }
+            } else if LaunchFlags.screen == "achievements" {
+                NavigationStack {
+                    AchievementsView(paywall: $paywall)
+                }
             } else {
                 tabs
+            }
+        }
+        .overlay {
+            if let celebration {
+                AchievementCelebration(
+                    id: celebration.featuredID,
+                    unlockedAt: celebration.unlockedAt,
+                    more: celebration.more,
+                    onDismiss: {
+                        library.markAchievementsCelebrated(celebration.markIDs)
+                        self.celebration = nil
+                    }
+                )
             }
         }
         .fullScreenCover(isPresented: Binding(
@@ -59,7 +86,12 @@ struct RootView: View {
                 CalendarImportView(paywall: $paywall)
             }
         }
-        .onAppear(perform: routeLaunchScreen)
+        .onAppear {
+            routeLaunchScreen()
+            library.refreshAchievements(recordOpen: true)
+            noteWidgetIfInstalled()
+            presentLaunchCelebration()
+        }
         .onOpenURL { url in
             guard url.scheme == "ringday" else { return }
             if url.host == "unlock" {
@@ -74,8 +106,57 @@ struct RootView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
+                library.refreshAchievements(recordOpen: true)
+                noteWidgetIfInstalled()
+                queueCelebration()
                 PhoneSync.shared.push()
                 Task { await LiveCountdown.sync(library: library) }
+            }
+        }
+        .onChange(of: library.achievementEpoch) { _, _ in
+            queueCelebration()
+        }
+        .onChange(of: entitlements.hasAccess) { _, unlocked in
+            if unlocked { queueCelebration() }
+        }
+        .onChange(of: library.didCompleteOnboarding) { _, done in
+            if done { queueCelebration() }
+        }
+    }
+
+    private func presentLaunchCelebration() {
+        if let id = LaunchFlags.celebrate {
+            celebration = AchievementCelebrationModel(
+                featuredID: id,
+                unlockedAt: library.achievements.record(id)?.unlockedAt ?? .now,
+                more: 0,
+                markIDs: library.achievements.record(id) == nil ? [] : [id]
+            )
+            return
+        }
+        queueCelebration()
+    }
+
+    private func queueCelebration() {
+        guard LaunchFlags.celebrate == nil else { return }
+        guard LaunchFlags.screen == nil else { return }
+        guard library.didCompleteOnboarding else { return }
+        guard celebration == nil else { return }
+        let pending = library.achievements.pendingIDs(isEntitled: entitlements.hasAccess)
+        guard let featured = AchievementID.mostSignificant(among: pending) else { return }
+        celebration = AchievementCelebrationModel(
+            featuredID: featured,
+            unlockedAt: library.achievements.record(featured)?.unlockedAt ?? .now,
+            more: max(0, pending.count - 1),
+            markIDs: pending
+        )
+    }
+
+    private func noteWidgetIfInstalled() {
+        WidgetCenter.shared.getCurrentConfigurations { result in
+            guard case .success(let configs) = result, !configs.isEmpty else { return }
+            Task { @MainActor in
+                library.refreshAchievements(widgetInstalled: true)
             }
         }
     }

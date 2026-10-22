@@ -14,8 +14,17 @@ Same model as Banho: iPhone + Apple Watch, free download + one-time unlock (Stor
 - Recurring events: birthdays, anniversaries, paydays, auto-roll to next year/month.
 - "Prep checklist" per event (e.g. trip: passport, bags), simple, so there's a reason to open the app as the date nears.
 
+## Achievements (0.6.0)
+- Count-up milestones, per count-up: 1, 7, 30, 100, 180, 365 days, then every year from 2 years on. Free.
+- Countdown taste, per event: "Chegou o dia!" (0 days left) and "Faltam 10 dias". Free.
+- Pro, shown in the gallery as a blurred, dimmed preview with a lock; tap opens the paywall: planning ahead (created 100 / 365 / 1000 days before the date), "Faltam 100 dias", "Faltam 30 dias", "Falta 1 dia", first countdown, first day reached, 5 and 10 completed events, a recurring event kept for one year, widget added, first share, and 7 local days opened in a row.
+- Planning ahead and the recurring-year badge need a stored `createdAt`. Events without one do not qualify retroactively. A threshold unlocks only if the event already existed on the day the remaining count crossed it. If the app or the widget was closed, every passed threshold is stored with that crossing date, and the app celebrates only the most significant one.
+- The widget timeline writes unlocks into the App Group. The app reads them on the next launch and merges by id, keeping the first date.
+- The Watch lists earned badges. `-screen achievements`, `-demoAchievements`, and `-celebrate <id>` are Debug-only.
+
 ## Behind the paywall
 - Unlimited countdowns, and the Apple Watch app + complications.
+- The achievement gallery's Pro badges (the free count-up marks, the event day, and the 10-day mark stay available).
 - All widget styles and sizes, custom photo backgrounds, premium themes/fonts.
 - Live Activity, custom milestone alerts, recurring events, prep checklists.
 - iCloud sync (only when a paid dev account exists; skip in the sideload build).

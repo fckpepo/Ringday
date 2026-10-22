@@ -30,6 +30,9 @@ public final class CountdownLibrary {
     public private(set) var theme: CountdownTheme = .system
     public private(set) var widgetStyle: WidgetStyle = .classic
     public private(set) var isUnlocked = false
+    public private(set) var achievements: AchievementLedger = .empty
+    /// Bumps when the ledger changes so the phone can present a celebration.
+    public private(set) var achievementEpoch = 0
     public let usingMemoryStore: Bool
     public var onChange: ((Bool) -> Void)?
 
@@ -41,6 +44,7 @@ public final class CountdownLibrary {
         self.usingMemoryStore = usingMemoryStore
         self.settings = AppSettings()
         reload()
+        achievements = AchievementLedger.load()
     }
 
     public func reading(for event: CountdownEvent, now: Date = .now, calendar: Calendar = .current) -> CountdownReading {
@@ -395,7 +399,8 @@ public final class CountdownLibrary {
                         ChecklistPayload(id: $0.id, title: $0.title, isDone: $0.isDone, sortIndex: $0.sortIndex)
                     }
                 )
-            }
+            },
+            achievements: achievements.records
         )
     }
 
@@ -446,6 +451,10 @@ public final class CountdownLibrary {
         settings.unitRaw = envelope.unitRaw
         settings.widgetStyleRaw = envelope.styleRaw
         settings.didCompleteOnboarding = envelope.didCompleteOnboarding
+        achievements.records = envelope.achievements
+        achievements.dedupe()
+        achievements.save()
+        achievementEpoch += 1
         commit()
     }
 
@@ -604,10 +613,111 @@ public final class CountdownLibrary {
         attachChecklist(titles, to: event, force: true)
     }
 
+    /// Ledger the gallery can paint. Includes badges the engine would award at `now`, before a later `onAppear` save.
+    public func achievementsForDisplay(
+        now: Date = .now,
+        calendar: Calendar = .current,
+        recordOpen: Bool = false
+    ) -> AchievementLedger {
+        AchievementRefresh.merging(
+            achievements,
+            events: achievementEvents(),
+            now: now,
+            calendar: calendar,
+            recordOpen: recordOpen
+        )
+    }
+
+    /// Recomputes badges and stores them. `recordOpen` counts a local calendar day toward the 7-day streak.
+    public func refreshAchievements(
+        now: Date = .now,
+        calendar: Calendar = .current,
+        recordOpen: Bool = false,
+        widgetInstalled: Bool? = nil,
+        push: Bool = true
+    ) {
+        var base = achievements
+        if widgetInstalled == true {
+            base.widgetInstalled = true
+        }
+        let ledger = AchievementRefresh.merging(
+            base,
+            events: achievementEvents(),
+            now: now,
+            calendar: calendar,
+            recordOpen: recordOpen
+        )
+        guard ledger != achievements else { return }
+        achievements = ledger
+        achievements.save()
+        achievementEpoch += 1
+        if push { onChange?(true) }
+    }
+
+    private func achievementEvents() -> [AchievementEvent] {
+        events.map {
+            AchievementEvent(
+                id: $0.id,
+                kind: $0.kind,
+                scheduledDate: $0.scheduledDate,
+                createdAt: $0.createdAt,
+                recurrence: $0.recurrence
+            )
+        }
+    }
+
+    public func noteShare(now: Date = .now, calendar: Calendar = .current) {
+        guard !achievements.didShare else { return }
+        achievements.didShare = true
+        refreshAchievements(now: now, calendar: calendar)
+    }
+
+    public func markAchievementsCelebrated(_ ids: [String]) {
+        let before = achievements
+        achievements.markCelebrated(ids)
+        guard achievements != before else { return }
+        achievements.save()
+        achievementEpoch += 1
+        onChange?(true)
+    }
+
+    /// Screenshot seed. Earned badges are marked celebrated so the gallery opens without a sheet.
+    /// Replaces the ledger so a second `-demoData` launch cannot keep badges for deleted event ids.
+    public func seedDemoAchievements(now: Date = .now, calendar: Calendar = .current) {
+        achievements = .empty
+        refreshAchievements(now: now, calendar: calendar, push: false)
+        for index in achievements.records.indices {
+            achievements.records[index].celebrated = true
+        }
+        func grant(_ id: String, _ daysAgo: Int) {
+            guard !achievements.records.contains(where: { $0.id == id }) else { return }
+            let date = calendar.date(byAdding: .day, value: -daysAgo, to: calendar.startOfDay(for: now)) ?? now
+            achievements.records.append(AchievementRecord(id: id, unlockedAt: date, celebrated: true))
+        }
+        grant(AchievementID.firstCreated, 4)
+        grant(AchievementID.share, 1)
+        if let countUp = events.first(where: { $0.kind == .countUp }) {
+            grant(AchievementID.countUpDay(countUp.id, 1), 11)
+            grant(AchievementID.countUpDay(countUp.id, 7), 5)
+        }
+        if let past = events.first(where: {
+            $0.kind == .countdown && calendar.startOfDay(for: $0.scheduledDate) < calendar.startOfDay(for: now)
+        }) {
+            grant(AchievementID.remaining(past.id, 0), 1)
+            grant(AchievementID.remaining(past.id, 10), 11)
+        }
+        achievements.didShare = true
+        achievements.dedupe()
+        achievements.save()
+        achievementEpoch += 1
+        onChange?(true)
+    }
+
     private func commit() {
         try? context.save()
         reload()
         writeSnapshot()
+        refreshAchievements(push: false)
         onChange?(true)
     }
 

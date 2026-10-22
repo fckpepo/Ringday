@@ -20,6 +20,9 @@ struct UpcomingProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<UpcomingEntry>) -> Void) {
         let calendar = Calendar.current
         let now = Date()
+        if !context.isPreview {
+            AchievementRefresh.evaluateWidgetSnapshot(WidgetSnapshot.load(), now: now, calendar: calendar)
+        }
         let entries = (0..<48).compactMap { hour -> UpcomingEntry? in
             guard let date = calendar.date(byAdding: .hour, value: hour, to: now) else { return nil }
             return entry(date: date, preview: false)

@@ -129,7 +129,7 @@ extension EventPayload: Decodable {
 }
 
 /// iPhone is the source of truth. The watch replaces its local copy with this envelope.
-public struct SyncEnvelope: Equatable, Sendable, Codable {
+public struct SyncEnvelope: Equatable, Sendable, Encodable {
     public var origin: SyncOrigin
     public var sentAt: Date
     public var isUnlocked: Bool
@@ -138,6 +138,7 @@ public struct SyncEnvelope: Equatable, Sendable, Codable {
     public var styleRaw: String
     public var didCompleteOnboarding: Bool
     public var events: [EventPayload]
+    public var achievements: [AchievementRecord]
 
     public init(
         origin: SyncOrigin,
@@ -147,7 +148,8 @@ public struct SyncEnvelope: Equatable, Sendable, Codable {
         unitRaw: String,
         styleRaw: String,
         didCompleteOnboarding: Bool,
-        events: [EventPayload]
+        events: [EventPayload],
+        achievements: [AchievementRecord] = []
     ) {
         self.origin = origin
         self.sentAt = sentAt
@@ -157,6 +159,37 @@ public struct SyncEnvelope: Equatable, Sendable, Codable {
         self.styleRaw = styleRaw
         self.didCompleteOnboarding = didCompleteOnboarding
         self.events = events
+        self.achievements = achievements
+    }
+}
+
+extension SyncEnvelope: Decodable {
+    /// Payloads from before 0.6.0 omit `achievements`.
+    public init(from decoder: Decoder) throws {
+        let box = try Legacy(from: decoder)
+        self.init(
+            origin: box.origin,
+            sentAt: box.sentAt,
+            isUnlocked: box.isUnlocked,
+            themeID: box.themeID,
+            unitRaw: box.unitRaw,
+            styleRaw: box.styleRaw,
+            didCompleteOnboarding: box.didCompleteOnboarding,
+            events: box.events,
+            achievements: box.achievements ?? []
+        )
+    }
+
+    private struct Legacy: Decodable {
+        var origin: SyncOrigin
+        var sentAt: Date
+        var isUnlocked: Bool
+        var themeID: String
+        var unitRaw: String
+        var styleRaw: String
+        var didCompleteOnboarding: Bool
+        var events: [EventPayload]
+        var achievements: [AchievementRecord]?
     }
 }
 
