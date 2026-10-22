@@ -12,6 +12,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o
 
 ### Adicionado
 
+- Ambiente do Cloud Agent do Cursor no Linux: instalação idempotente do Antigravity CLI (`agy`) e instruções de que o build e os testes de iOS ficam no Mac. O `agy` não é o caminho padrão.
 - Galeria de conquistas, aberta pela lista e pelos ajustes. As marcas da contagem crescente (1, 7, 30, 100, 180, 365 dias e cada ano a partir de 2), “Chegou o dia!” e “Faltam 10 dias” são grátis. O resto aparece embaçado, com cadeado, e o toque abre o paywall.
 - A avaliação roda ao abrir o app, ao voltar para o primeiro plano e na linha do tempo do widget. Se o app ficou fechado, cada marco guarda o dia em que foi cruzado. Várias conquistas de uma vez viram uma única celebração, com háptica, e sem animação de escala quando Reduzir movimento está ligado.
 - O Apple Watch lista as conquistas já ganhas. Em Debug, `-screen achievements`, `-demoAchievements` e `-celebrate <id>` abrem a galeria, um conjunto de exemplo ou a celebração.
