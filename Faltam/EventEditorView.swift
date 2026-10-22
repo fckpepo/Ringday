@@ -108,24 +108,18 @@ struct EventEditorView: View {
             Section(L10n.recurrence) {
                 ForEach(Recurrence.allCases) { option in
                     Button {
-                        selectRecurrence(option)
+                        recurrence = option
                     } label: {
                         HStack {
                             Text(L10n.recurrenceName(option))
                             Spacer()
-                            if option != .none && !entitlements.hasAccess {
-                                Image(systemName: "lock.fill")
-                            } else if recurrence == option {
+                            if recurrence == option {
                                 Image(systemName: "checkmark")
+                                    .accessibilityHidden(true)
                             }
                         }
                     }
                     .accessibilityIdentifier("recurrence.\(option.rawValue)")
-                }
-                if !entitlements.hasAccess {
-                    Text(L10n.recurrenceLocked)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
                 }
             }
 
@@ -246,14 +240,6 @@ struct EventEditorView: View {
         milestones = event.milestoneList ?? []
         checklist = event.checklistSorted.map(\.title)
         photoPath = event.photoRelativePath
-    }
-
-    private func selectRecurrence(_ option: Recurrence) {
-        if option != .none && !entitlements.hasAccess {
-            paywall = .recurrence
-            return
-        }
-        recurrence = option
     }
 
     private func addMilestone() {

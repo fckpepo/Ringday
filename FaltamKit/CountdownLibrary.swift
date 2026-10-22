@@ -278,6 +278,35 @@ public final class CountdownLibrary {
         commit()
     }
 
+    /// Rewrites the seeded names in the current language. Demo rows are recognized by their symbol.
+    public func localizeDemoNames() {
+        let names = [
+            "emoji:🩺": L10n.demoSoon,
+            "emoji:🎓": L10n.demoGraduation,
+            "emoji:✈️": L10n.demoTrip,
+            "emoji:🎂": L10n.demoBirthday,
+            "emoji:🎆": L10n.demoPast
+        ]
+        let checklist = [L10n.demoPassport, L10n.demoBags, L10n.demoTickets]
+        var changed = false
+        for event in events {
+            if let name = names[event.symbolRaw], event.name != name {
+                event.name = name
+                changed = true
+            }
+            if event.symbolRaw == "emoji:✈️" {
+                let items = event.checklistSorted
+                if items.count == checklist.count {
+                    for (item, title) in zip(items, checklist) where item.title != title {
+                        item.title = title
+                        changed = true
+                    }
+                }
+            }
+        }
+        if changed { commit() }
+    }
+
     public func envelope(origin: SyncOrigin) -> SyncEnvelope {
         SyncEnvelope(
             origin: origin,

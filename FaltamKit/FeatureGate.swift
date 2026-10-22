@@ -1,26 +1,61 @@
 import Foundation
 
-public enum PremiumFeature: String, CaseIterable, Sendable {
+/// What the app can do. Pro cases need the one-time unlock. Everything else is free.
+public enum Feature: String, CaseIterable, Sendable {
+    case limitedActiveCountdowns
+    case unlimitedPast
+    case widgetSizes
+    case classicStyle
+    case ringStyle
+    case defaultMilestones
+    case confetti
+    case recurrence
+    case calendarImport
+    case siri
+    case unitToggle
+    case progressRing
+    case watermarkedShare
+    case suggestions
+
     case unlimitedEvents
     case watch
-    case widgetStyles
+    case minimalStyle
+    case photoStyle
+    case boldStyle
     case photoBackground
     case themes
     case liveActivity
     case customMilestones
-    case recurrence
     case checklists
+    case upcomingWidget
     case cleanShare
+
+    public var isPro: Bool {
+        switch self {
+        case .unlimitedEvents, .watch, .minimalStyle, .photoStyle, .boldStyle,
+             .photoBackground, .themes, .liveActivity, .customMilestones,
+             .checklists, .upcomingWidget, .cleanShare:
+            return true
+        case .limitedActiveCountdowns, .unlimitedPast, .widgetSizes, .classicStyle, .ringStyle,
+             .defaultMilestones, .confetti, .recurrence, .calendarImport, .siri,
+             .unitToggle, .progressRing, .watermarkedShare, .suggestions:
+            return false
+        }
+    }
+}
+
+public enum Entitlement {
+    public static func allows(_ feature: Feature, isUnlocked: Bool) -> Bool {
+        isUnlocked || !feature.isPro
+    }
 }
 
 public enum FeatureGate {
     public static let freeEventLimit = 3
     public static let defaultMilestones = [100, 50, 30, 7, 1, 0]
-    public static let freeWidgetStyle = WidgetStyle.classic
-    public static let freeTheme = CountdownTheme.system
 
-    public static func allows(_ feature: PremiumFeature, isUnlocked: Bool) -> Bool {
-        isUnlocked
+    public static func allows(_ feature: Feature, isUnlocked: Bool) -> Bool {
+        Entitlement.allows(feature, isUnlocked: isUnlocked)
     }
 
     /// Past countdowns stay on the list and do not consume a free slot.
@@ -29,7 +64,7 @@ public enum FeatureGate {
     }
 
     public static func canCreate(activeCount: Int, isUnlocked: Bool) -> Bool {
-        isUnlocked || activeCount < freeEventLimit
+        allows(.unlimitedEvents, isUnlocked: isUnlocked) || activeCount < freeEventLimit
     }
 
     public static func resolvedRecurrence(_ recurrence: Recurrence, isUnlocked: Bool) -> Recurrence {
@@ -37,11 +72,11 @@ public enum FeatureGate {
     }
 
     public static func resolvedStyle(_ style: WidgetStyle, isUnlocked: Bool) -> WidgetStyle {
-        allows(.widgetStyles, isUnlocked: isUnlocked) ? style : freeWidgetStyle
+        allows(style.feature, isUnlocked: isUnlocked) ? style : .classic
     }
 
     public static func resolvedTheme(_ theme: CountdownTheme, isUnlocked: Bool) -> CountdownTheme {
-        allows(.themes, isUnlocked: isUnlocked) ? theme : freeTheme
+        allows(.themes, isUnlocked: isUnlocked) || theme == .system ? theme : .system
     }
 
     public static func milestones(custom: [Int]?, isUnlocked: Bool) -> [Int] {

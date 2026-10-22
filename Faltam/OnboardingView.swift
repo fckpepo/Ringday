@@ -3,7 +3,6 @@ import FaltamKit
 
 struct OnboardingView: View {
     @Environment(CountdownLibrary.self) private var library
-    @Environment(EntitlementStore.self) private var entitlements
     @Binding var paywall: PaywallReason?
     var onCreate: (UUID) -> Void
 
@@ -75,7 +74,7 @@ struct OnboardingView: View {
             paywall = .limit
             return
         }
-        let draft = suggestion.draft(yearlyIfUnlocked: entitlements.hasAccess)
+        let draft = suggestion.draft()
         switch library.create(draft) {
         case .saved(let id):
             library.setOnboardingComplete(true)

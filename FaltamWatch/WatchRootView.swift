@@ -27,19 +27,24 @@ struct WatchRootView: View {
 
     private var locked: some View {
         ScrollView {
-            VStack(spacing: 8) {
+            VStack(spacing: 6) {
                 Image(systemName: "lock.fill")
-                    .font(.title2)
+                    .font(.title3)
                     .accessibilityHidden(true)
                 Text(L10n.unlockOnIPhone)
                     .font(.headline)
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
                     .multilineTextAlignment(.center)
                 Text(L10n.watchLockedBody)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(4)
                     .multilineTextAlignment(.center)
             }
-            .padding()
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity)
         }
         .accessibilityIdentifier("watch.locked")
     }

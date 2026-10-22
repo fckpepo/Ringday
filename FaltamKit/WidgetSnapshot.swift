@@ -92,6 +92,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
                     unit: "",
                     sentence: L10n.widgetEmpty,
                     countLine: L10n.widgetEmpty,
+                    compactCount: L10n.widgetEmpty,
                     showsToday: false,
                     progress: 0,
                     phase: .upcoming
@@ -121,6 +122,30 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
             isUnlocked: isUnlocked,
             eventID: event.id
         )
+    }
+
+    /// The next active countdowns, soonest first. Past events are left out.
+    public func upcoming(limit: Int = 3, now: Date = .now, calendar: Calendar = .current, locale: Locale = .current) -> [CountdownFaceModel] {
+        let ranked = events.compactMap { event -> (WidgetEvent, CountdownReading)? in
+            let reading = CountdownMath.reading(input: event.input, isUnlocked: isUnlocked, now: now, calendar: calendar)
+            guard FeatureGate.countsTowardLimit(reading.phase) else { return nil }
+            return (event, reading)
+        }.sorted { lhs, rhs in
+            func rank(_ phase: CountdownPhase) -> Int {
+                switch phase {
+                case .today: 0
+                case .upcoming: 1
+                case .past: 2
+                }
+            }
+            let leftRank = rank(lhs.1.phase)
+            let rightRank = rank(rhs.1.phase)
+            if leftRank != rightRank { return leftRank < rightRank }
+            return lhs.1.days < rhs.1.days
+        }
+        return ranked.prefix(limit).map { pair in
+            model(eventID: pair.0.id, requestedStyle: .classic, now: now, calendar: calendar, locale: locale)
+        }
     }
 
     private func pick(eventID: UUID?, now: Date, calendar: Calendar) -> WidgetEvent? {

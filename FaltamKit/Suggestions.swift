@@ -47,11 +47,11 @@ public struct EventSuggestion: Identifiable, Equatable, Sendable {
         }
     }
 
-    public func draft(now: Date = .now, calendar: Calendar = .current, yearlyIfUnlocked: Bool) -> EventDraft {
+    public func draft(now: Date = .now, calendar: Calendar = .current) -> EventDraft {
         let when = date(now: now, calendar: calendar)
         let recurrence: Recurrence
         switch schedule {
-        case .annual where yearlyIfUnlocked:
+        case .annual:
             recurrence = .yearly
         default:
             recurrence = .none

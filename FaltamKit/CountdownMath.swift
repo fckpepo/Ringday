@@ -30,7 +30,18 @@ public enum WidgetStyle: String, Codable, CaseIterable, Identifiable, Sendable {
     case bold
 
     public var id: String { rawValue }
-    public var isFree: Bool { self == .classic }
+
+    public var feature: Feature {
+        switch self {
+        case .classic: .classicStyle
+        case .ring: .ringStyle
+        case .minimal: .minimalStyle
+        case .photo: .photoStyle
+        case .bold: .boldStyle
+        }
+    }
+
+    public var isFree: Bool { !feature.isPro }
 }
 
 public enum CountdownTheme: String, Codable, CaseIterable, Identifiable, Sendable {

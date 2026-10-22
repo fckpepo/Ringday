@@ -2,6 +2,22 @@
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.2.0] - 2026-10-22
+
+### Alterado
+
+- O plano grátis inclui até 3 contagens ativas, eventos passados sem limite, todos os tamanhos de widget com os estilos Clássico e Anel, avisos em 100, 50, 30, 7 e 1 dias e no dia, confete, repetição anual e mensal, importação do Calendário, Siri, troca de unidade, anel de progresso, sugestões e o card com a marca “Feito com Faltam”.
+- O desbloqueio `io.mietto.faltam.unlock` passa a incluir contagens ativas sem limite, o Apple Watch e as complicações, os estilos Mínimo, Foto e Grande, foto de fundo, as fontes Serifado e Mono, Live Activity e Dynamic Island, alertas personalizados, lista de preparo, o widget Próximas (as 3 próximas contagens) e o card sem marca. O paywall lista só isso e continua aparecendo só no momento do pedido.
+- Ícone do app no iPhone e no Watch.
+
+### Corrigido
+
+- O texto de bloqueio do Watch cabe no 40 mm.
+- A complicação e o widget em linha mostram o símbolo e a contagem, como “✈️ 45 dias”.
+- O widget pequeno com horário nas próximas 24 horas mostra “5 h 28 min”, em vez de “5:28” sem unidade.
+- Os nomes dos dados de demonstração seguem o idioma do app.
+- O título da galeria de complicações no Watch não quebra com hífen no 40 mm.
+
 ## [0.1.1] - 2026-10-22
 
 ### Corrigido

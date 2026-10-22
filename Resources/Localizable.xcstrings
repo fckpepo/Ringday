@@ -1000,19 +1000,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Appointment"
+            "value": "Doctor's appointment"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cita"
+            "value": "Cita médica"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "预约"
+            "value": "看病"
           }
         },
         "ja": {
@@ -1024,13 +1024,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Termin"
+            "value": "Arzttermin"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rendez-vous"
+            "value": "Rendez-vous médical"
           }
         }
       }
@@ -4660,43 +4660,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contagens sem limite."
+            "value": "Contagens ativas sem limite."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlimited countdowns."
+            "value": "Unlimited active countdowns."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cuentas sin límite."
+            "value": "Cuentas activas sin límite."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无限倒计时。"
+            "value": "进行中的倒计时不限数量。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "カウント数は無制限。"
+            "value": "進行中のカウントは無制限。"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unbegrenzte Countdowns."
+            "value": "Unbegrenzt viele aktive Countdowns."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comptes à rebours illimités."
+            "value": "Comptes actifs illimités."
           }
         }
       }
@@ -4942,43 +4942,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Temas e fontes."
+            "value": "Temas e fontes Serifado e Mono."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Themes and fonts."
+            "value": "Serif and Mono themes."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Temas y fuentes."
+            "value": "Temas y fuentes Serif y Mono."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "主题和字体。"
+            "value": "衬线和等宽主题。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "テーマとフォント。"
+            "value": "セリフと等幅のテーマ。"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Themen und Schriften."
+            "value": "Themen Serif und Mono."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thèmes et polices."
+            "value": "Thèmes Serif et Mono."
           }
         }
       }
@@ -5036,43 +5036,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todos os estilos de widget."
+            "value": "Estilos de widget Mínimo, Foto e Grande."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Every widget style."
+            "value": "Minimal, Photo, and Bold widget styles."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todos los estilos de widget."
+            "value": "Estilos de widget Mínimo, Foto y Grande."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部小组件样式。"
+            "value": "小组件样式：极简、照片、大号。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "すべてのウィジェットスタイル。"
+            "value": "ウィジェットのミニマル、写真、ボールド。"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle Widget-Stile."
+            "value": "Widget-Stile Minimal, Foto und Groß."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tous les styles de widget."
+            "value": "Styles de widget Minimal, Photo et Grand."
           }
         }
       }
@@ -5506,43 +5506,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compre o desbloqueio no app Faltam do iPhone para ver as contagens no relógio."
+            "value": "Compre no iPhone para ver as contagens."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buy the unlock in the Faltam app on iPhone to see countdowns on your watch."
+            "value": "Buy on iPhone to see your countdowns."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compra el desbloqueo en la app Faltam del iPhone para ver las cuentas en el reloj."
+            "value": "Compra en el iPhone para ver las cuentas."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 iPhone 上的 Faltam 中购买解锁，即可在手表上查看倒计时。"
+            "value": "在 iPhone 上购买即可查看。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone の Faltam でロック解除を購入すると、時計でカウントを見られます。"
+            "value": "iPhone で購入すると見られます。"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaufe die Freischaltung in der Faltam-App auf dem iPhone, um Countdowns auf der Uhr zu sehen."
+            "value": "In der iPhone-App kaufen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Achetez le déverrouillage dans l’app Faltam sur l’iPhone pour voir les comptes sur la montre."
+            "value": "Achetez sur l’iPhone pour voir les comptes."
           }
         }
       }
@@ -8185,43 +8185,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O estilo Clássico é grátis. Os outros fazem parte do desbloqueio."
+            "value": "Clássico e Anel são grátis. Mínimo, Foto e Grande fazem parte do desbloqueio."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Classic is free. The others are part of the unlock."
+            "value": "Classic and Ring are free. Minimal, Photo, and Bold are part of the unlock."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El estilo Clásico es gratis. Los demás forman parte del desbloqueo."
+            "value": "Clásico y Anillo son gratis. Mínimo, Foto y Grande forman parte del desbloqueo."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "经典样式免费。其他样式属于解锁内容。"
+            "value": "经典和圆环免费。极简、照片和大号属于解锁内容。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "クラシックは無料です。ほかのスタイルはロック解除に含まれます。"
+            "value": "クラシックとリングは無料です。ミニマル、写真、ボールドはロック解除に含まれます。"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klassisch ist kostenlos. Die anderen sind Teil der Freischaltung."
+            "value": "Klassisch und Ring sind kostenlos. Minimal, Foto und Groß sind Teil der Freischaltung."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le style Classique est gratuit. Les autres font partie du déverrouillage."
+            "value": "Classique et Anneau sont gratuits. Minimal, Photo et Grand font partie du déverrouillage."
           }
         }
       }
@@ -9209,6 +9209,241 @@
           "stringUnit": {
             "state": "translated",
             "value": "min"
+          }
+        }
+      }
+    },
+    "pay.pitch.upcoming": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget Próximas com as 3 próximas contagens."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up Next widget with the next 3 countdowns."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget Próximas con las 3 próximas cuentas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“接下来”小组件，显示最近 3 个倒计时。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「次の予定」ウィジェットで次の 3 件。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget „Als Nächstes“ mit den 3 nächsten Countdowns."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget À venir avec les 3 prochains comptes."
+          }
+        }
+      }
+    },
+    "pay.reason.upcoming": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O widget Próximas faz parte do desbloqueio."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The Up Next widget is part of the unlock."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El widget Próximas forma parte del desbloqueo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“接下来”小组件属于解锁内容。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「次の予定」ウィジェットはロック解除に含まれます。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Widget „Als Nächstes“ ist Teil der Freischaltung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le widget À venir fait partie du déverrouillage."
+          }
+        }
+      }
+    },
+    "widget.upcoming.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximas"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Up next"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接下来"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の予定"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À venir"
+          }
+        }
+      }
+    },
+    "widget.upcoming.description": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As 3 próximas contagens."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next 3 countdowns."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las 3 próximas cuentas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近的 3 个倒计时。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次の 3 件のカウント。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die 3 nächsten Countdowns."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les 3 prochains comptes."
+          }
+        }
+      }
+    },
+    "widget.upcoming.locked": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As próximas contagens fazem parte do desbloqueio."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next countdowns are part of the unlock."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las próximas cuentas forman parte del desbloqueo."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "接下来的倒计时属于解锁内容。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "次のカウントはロック解除に含まれます。"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die nächsten Countdowns sind Teil der Freischaltung."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les prochains comptes font partie du déverrouillage."
           }
         }
       }

@@ -14,13 +14,16 @@ final class FeatureGateTests: XCTestCase {
     }
 
     func testEntitlementGatesPremiumBehavior() {
-        XCTAssertEqual(FeatureGate.resolvedRecurrence(.yearly, isUnlocked: false), .none)
-        XCTAssertEqual(FeatureGate.resolvedRecurrence(.monthly, isUnlocked: false), .none)
+        XCTAssertEqual(FeatureGate.resolvedRecurrence(.yearly, isUnlocked: false), .yearly)
+        XCTAssertEqual(FeatureGate.resolvedRecurrence(.monthly, isUnlocked: false), .monthly)
         XCTAssertEqual(FeatureGate.resolvedRecurrence(.yearly, isUnlocked: true), .yearly)
+        XCTAssertEqual(FeatureGate.resolvedStyle(.ring, isUnlocked: false), .ring)
+        XCTAssertEqual(FeatureGate.resolvedStyle(.classic, isUnlocked: false), .classic)
+        XCTAssertEqual(FeatureGate.resolvedStyle(.minimal, isUnlocked: false), .classic)
         XCTAssertEqual(FeatureGate.resolvedStyle(.photo, isUnlocked: false), .classic)
         XCTAssertEqual(FeatureGate.resolvedStyle(.bold, isUnlocked: false), .classic)
         XCTAssertEqual(FeatureGate.resolvedStyle(.photo, isUnlocked: true), .photo)
-        XCTAssertEqual(FeatureGate.resolvedStyle(.classic, isUnlocked: false), .classic)
+        XCTAssertEqual(FeatureGate.resolvedStyle(.minimal, isUnlocked: true), .minimal)
         XCTAssertEqual(FeatureGate.resolvedTheme(.serif, isUnlocked: false), .system)
         XCTAssertEqual(FeatureGate.resolvedTheme(.mono, isUnlocked: true), .mono)
         XCTAssertEqual(FeatureGate.milestones(custom: [3, 1, 0], isUnlocked: false), FeatureGate.defaultMilestones)
@@ -28,13 +31,22 @@ final class FeatureGateTests: XCTestCase {
         XCTAssertEqual(FeatureGate.milestones(custom: nil, isUnlocked: true), FeatureGate.defaultMilestones)
         XCTAssertTrue(FeatureGate.showsWatermark(isUnlocked: false))
         XCTAssertFalse(FeatureGate.showsWatermark(isUnlocked: true))
-        for feature in PremiumFeature.allCases {
-            XCTAssertFalse(FeatureGate.allows(feature, isUnlocked: false))
-            XCTAssertTrue(FeatureGate.allows(feature, isUnlocked: true))
+        XCTAssertTrue(WidgetStyle.ring.isFree)
+        XCTAssertTrue(WidgetStyle.classic.isFree)
+        XCTAssertFalse(WidgetStyle.minimal.isFree)
+        XCTAssertFalse(WidgetStyle.photo.isFree)
+        XCTAssertFalse(WidgetStyle.bold.isFree)
+        for feature in Feature.allCases where feature.isPro {
+            XCTAssertFalse(Entitlement.allows(feature, isUnlocked: false))
+            XCTAssertTrue(Entitlement.allows(feature, isUnlocked: true))
+        }
+        for feature in Feature.allCases where !feature.isPro {
+            XCTAssertTrue(Entitlement.allows(feature, isUnlocked: false))
+            XCTAssertTrue(Entitlement.allows(feature, isUnlocked: true))
         }
     }
 
-    func testLockedRecurrenceDoesNotRollAPastAnchor() {
+    func testRecurrenceRollsWithoutUnlock() {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(secondsFromGMT: 0)!
         let anchor = CountdownMath.civilDate(year: 2024, month: 2, day: 29, calendar: calendar)
@@ -51,9 +63,10 @@ final class FeatureGateTests: XCTestCase {
             recurrence: .yearly
         )
         let locked = CountdownMath.reading(input: input, isUnlocked: false, now: now, calendar: calendar)
-        XCTAssertEqual(locked.phase, .past)
+        XCTAssertEqual(locked.phase, .upcoming)
         let unlocked = CountdownMath.reading(input: input, isUnlocked: true, now: now, calendar: calendar)
         XCTAssertEqual(unlocked.phase, .upcoming)
+        XCTAssertEqual(locked.target, unlocked.target)
         let parts = calendar.dateComponents([.year, .month, .day], from: unlocked.target)
         XCTAssertEqual(parts.year, 2025)
         XCTAssertEqual(parts.month, 2)

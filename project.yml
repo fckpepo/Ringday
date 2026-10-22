@@ -20,7 +20,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.1"
+    MARKETING_VERSION: "0.2.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
@@ -83,6 +83,7 @@ targets:
           - "**/*.entitlements"
       - path: Resources/Localizable.xcstrings
       - path: Resources/InfoPlist.xcstrings
+      - path: Resources/Faltam.icon
     dependencies:
       - target: FaltamKit
         embed: false
@@ -100,7 +101,7 @@ targets:
         INFOPLIST_FILE: Faltam/Info.plist
         CODE_SIGN_ENTITLEMENTS: Faltam/Faltam.entitlements
         TARGETED_DEVICE_FAMILY: "1"
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_APPICON_NAME: Faltam
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
@@ -137,6 +138,7 @@ targets:
           - "**/*.entitlements"
       - path: Resources/Localizable.xcstrings
       - path: Resources/InfoPlist.xcstrings
+      - path: Resources/Faltam.icon
     dependencies:
       - target: FaltamKit
         embed: false
@@ -151,7 +153,7 @@ targets:
         INFOPLIST_FILE: FaltamWatch/Info.plist
         CODE_SIGN_ENTITLEMENTS: FaltamWatch/FaltamWatch.entitlements
         TARGETED_DEVICE_FAMILY: "4"
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_APPICON_NAME: Faltam
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         SKIP_INSTALL: YES
         WATCHOS_DEPLOYMENT_TARGET: "11.0"

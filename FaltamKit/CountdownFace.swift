@@ -117,9 +117,14 @@ public struct CountdownFace: View {
     }
 
     private var inline: some View {
-        Text(presentation.sentence)
-            .font(.headline)
-            .lineLimit(1)
+        HStack(spacing: 4) {
+            SymbolBadge(symbolRaw: model.symbolRaw, font: .headline)
+                .accessibilityHidden(true)
+            Text(presentation.compactCount)
+                .font(.headline)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+        }
     }
 
     private var circular: some View {
@@ -179,6 +184,12 @@ public struct CountdownFace: View {
                 Text(model.name)
                     .font(.caption)
                     .lineLimit(1)
+            } else if presentation.clockText != nil {
+                clockCaption
+                Text(presentation.compactCount)
+                    .font(.system(size: model.style == .bold ? 28 : 22, weight: .bold, design: design))
+                    .minimumScaleFactor(0.4)
+                    .lineLimit(3)
             } else {
                 if !presentation.kicker.isEmpty {
                     Text(presentation.kicker)
@@ -218,6 +229,12 @@ public struct CountdownFace: View {
                     Text(presentation.kicker)
                         .font(.title2.weight(.bold))
                         .minimumScaleFactor(0.5)
+                        .lineLimit(2)
+                } else if presentation.clockText != nil {
+                    clockCaption
+                    Text(presentation.compactCount)
+                        .font(.system(size: model.style == .bold ? 36 : 28, weight: .bold, design: design))
+                        .minimumScaleFactor(0.4)
                         .lineLimit(2)
                 } else {
                     if !presentation.kicker.isEmpty {
@@ -263,6 +280,12 @@ public struct CountdownFace: View {
                             .font(.system(size: 36, weight: .bold, design: design))
                             .minimumScaleFactor(0.4)
                             .lineLimit(3)
+                    } else if presentation.clockText != nil {
+                        clockCaption
+                        Text(presentation.compactCount)
+                            .font(.system(size: model.style == .bold ? 48 : 40, weight: .bold, design: design))
+                            .minimumScaleFactor(0.35)
+                            .lineLimit(2)
                     } else {
                         if !presentation.kicker.isEmpty {
                             Text(presentation.kicker)
@@ -383,6 +406,16 @@ public struct CountdownFace: View {
                 }
             }
             .frame(width: geo.size.width, height: geo.size.height)
+        }
+    }
+
+    @ViewBuilder
+    private var clockCaption: some View {
+        if !presentation.kicker.isEmpty {
+            Text(presentation.kicker)
+                .font(.caption.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
     }
 

@@ -109,7 +109,7 @@ struct EventListView: View {
             paywall = .limit
             return
         }
-        let draft = suggestion.draft(yearlyIfUnlocked: false)
+        let draft = suggestion.draft()
         if case .saved(let id) = library.create(draft) {
             open(id)
         }

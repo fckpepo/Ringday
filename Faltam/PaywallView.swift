@@ -9,6 +9,7 @@ enum PaywallReason: String, Identifiable {
     case live
     case milestones
     case recurrence
+    case upcoming
     case checklist
     case generic
     case screenshot
@@ -19,6 +20,7 @@ enum PaywallReason: String, Identifiable {
         switch self {
         case .limit: L10n.reasonLimit
         case .style: L10n.reasonStyle
+        case .upcoming: L10n.reasonUpcoming
         default: L10n.reasonGeneric
         }
     }
@@ -52,8 +54,8 @@ struct PaywallView: View {
                     benefit("textformat", L10n.pitchThemes)
                     benefit("platter.filled.bottom.iphone", L10n.pitchLive)
                     benefit("bell.badge", L10n.pitchMilestones)
-                    benefit("repeat", L10n.pitchRecurrence)
                     benefit("checklist", L10n.pitchChecklist)
+                    benefit("list.bullet", L10n.pitchUpcoming)
                     benefit("square.and.arrow.up", L10n.pitchShare)
                 }
 

@@ -14,8 +14,6 @@ struct WatchGalleryView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                Text(L10n.galleryComplications)
-                    .font(.headline)
                 ForEach(Array(families.enumerated()), id: \.offset) { _, item in
                     WatchComplicationChrome(
                         model: sample,
@@ -40,6 +38,7 @@ struct WatchGalleryView: View {
             .padding(.horizontal, 4)
         }
         .navigationTitle(L10n.galleryComplications)
+        .navigationBarTitleDisplayMode(.inline)
         .accessibilityIdentifier("gallery.watch")
     }
 

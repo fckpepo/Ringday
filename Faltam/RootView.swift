@@ -61,7 +61,12 @@ struct RootView: View {
         }
         .onAppear(perform: routeLaunchScreen)
         .onOpenURL { url in
-            guard url.scheme == "faltam", url.host == "event" else { return }
+            guard url.scheme == "faltam" else { return }
+            if url.host == "unlock" {
+                paywall = .upcoming
+                return
+            }
+            guard url.host == "event" else { return }
             let token = url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
             guard let id = UUID(uuidString: token) else { return }
             tab = 0

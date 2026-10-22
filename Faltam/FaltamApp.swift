@@ -14,6 +14,7 @@ struct FaltamApp: App {
         entitlements.forceUnlocked = LaunchFlags.unlocked
         if LaunchFlags.demoData {
             library.seedDemoIfEmpty()
+            library.localizeDemoNames()
         }
         if LaunchFlags.skipOnboarding {
             library.setOnboardingComplete(true)

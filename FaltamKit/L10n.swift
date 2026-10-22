@@ -57,7 +57,11 @@ public enum L10n {
     public static var unitToggle: String { t("unit.toggle", "Unidade") }
     public static var todayKicker: String { t("hero.today", "Hoje é o dia") }
     public static var todaySubtitle: String { t("hero.today.subtitle", "É o dia") }
-    public static var todayCompact: String { t("hero.today.compact", "Hoje") }
+    public static var todayCompact: String { todayCompact() }
+
+    public static func todayCompact(_ locale: Locale = .current) -> String {
+        t("hero.today.compact", "Hoje", locale: locale)
+    }
     public static var more: String { t("common.more", "Mais") }
     public static var galleryTitle: String { t("gallery.title", "Widgets") }
     public static var galleryStandBy: String { t("gallery.standby", "StandBy") }
@@ -85,7 +89,7 @@ public enum L10n {
     public static var restore: String { t("pay.restore", "Restaurar compras") }
     public static var oneTime: String { t("pay.oneTime", "Compra única. Sem assinatura.") }
     public static var unlockOnIPhone: String { t("pay.watch.title", "Desbloqueie no iPhone") }
-    public static var watchLockedBody: String { t("pay.watch.body", "Compre o desbloqueio no app Faltam do iPhone para ver as contagens no relógio.") }
+    public static var watchLockedBody: String { t("pay.watch.body", "Compre no iPhone para ver as contagens.") }
     public static var productMissing: String { t("pay.missing", "Produto indisponível no momento.") }
     public static var purchaseUnverified: String { t("pay.unverified", "Não foi possível verificar a compra.") }
     public static var purchasePending: String { t("pay.pending", "Compra pendente.") }
@@ -94,11 +98,12 @@ public enum L10n {
     public static var restoreFailed: String { t("pay.restoreFailed", "Não foi possível restaurar as compras.") }
     public static var entitlementOn: String { t("pay.on", "Desbloqueado") }
     public static var entitlementOff: String { t("pay.off", "Bloqueado") }
-    public static var pitchEvents: String { t("pay.pitch.events", "Contagens sem limite.") }
+    public static var pitchEvents: String { t("pay.pitch.events", "Contagens ativas sem limite.") }
     public static var pitchWatch: String { t("pay.pitch.watch", "App e complicações no Apple Watch.") }
-    public static var pitchWidgets: String { t("pay.pitch.widgets", "Todos os estilos de widget.") }
+    public static var pitchWidgets: String { t("pay.pitch.widgets", "Estilos de widget Mínimo, Foto e Grande.") }
+    public static var pitchUpcoming: String { t("pay.pitch.upcoming", "Widget Próximas com as 3 próximas contagens.") }
     public static var pitchPhoto: String { t("pay.pitch.photo", "Foto de fundo nos widgets e no card.") }
-    public static var pitchThemes: String { t("pay.pitch.themes", "Temas e fontes.") }
+    public static var pitchThemes: String { t("pay.pitch.themes", "Temas e fontes Serifado e Mono.") }
     public static var pitchLive: String { t("pay.pitch.live", "Atividade ao vivo e Dynamic Island.") }
     public static var pitchMilestones: String { t("pay.pitch.milestones", "Alertas nos dias que você escolher.") }
     public static var pitchRecurrence: String { t("pay.pitch.recurrence", "Aniversários e contas que se renovam sozinhos.") }
@@ -106,13 +111,16 @@ public enum L10n {
     public static var pitchShare: String { t("pay.pitch.share", "Card de compartilhamento sem marca d'água.") }
     public static var reasonLimit: String { t("pay.reason.limit", "Três contagens ativas fazem parte do app grátis. O desbloqueio tira o limite.") }
     public static var reasonStyle: String { t("pay.reason.style", "Este estilo faz parte do desbloqueio.") }
+    public static var reasonUpcoming: String { t("pay.reason.upcoming", "O widget Próximas faz parte do desbloqueio.") }
     public static var reasonGeneric: String { t("pay.reason.generic", "Este recurso faz parte do desbloqueio.") }
     public static var styleClassic: String { t("widget.style.classic", "Clássico") }
     public static var styleRing: String { t("widget.style.ring", "Anel") }
     public static var styleMinimal: String { t("widget.style.minimal", "Mínimo") }
     public static var stylePhoto: String { t("widget.style.photo", "Foto") }
     public static var styleBold: String { t("widget.style.bold", "Grande") }
-    public static var styleFreeNote: String { t("widget.style.freeNote", "O estilo Clássico é grátis. Os outros fazem parte do desbloqueio.") }
+    public static var styleFreeNote: String { t("widget.style.freeNote", "Clássico e Anel são grátis. Mínimo, Foto e Grande fazem parte do desbloqueio.") }
+    public static var upcomingWidgetName: String { t("widget.upcoming.name", "Próximas") }
+    public static var upcomingWidgetLocked: String { t("widget.upcoming.locked", "As próximas contagens fazem parte do desbloqueio.") }
     public static var widgetEmpty: String { t("widget.empty", "Nenhum evento") }
     public static var themeSystem: String { t("theme.system", "Padrão") }
     public static var themeSerif: String { t("theme.serif", "Serifado") }
@@ -289,18 +297,22 @@ public enum L10n {
         return "\(kick) \(count) \(label)"
     }
 
+    /// "5 h 28 min", without the "Faltam" kicker.
+    public static func clockBody(hours: Int, minutes: Int, locale: Locale = .current) -> String {
+        if hours > 0 && minutes > 0 {
+            return "\(hours) \(hoursAbbrev(locale)) \(minutes) \(minutesAbbrev(locale))"
+        }
+        if hours > 0 {
+            return "\(hours) \(hoursAbbrev(locale))"
+        }
+        return "\(max(minutes, 0)) \(minutesAbbrev(locale))"
+    }
+
     /// "Faltam 6 h" or "Faltam 6 h 12 min". The kicker follows the upcoming strings.
     public static func clockCount(hours: Int, minutes: Int, locale: Locale = .current) -> String {
         let singular = (hours == 0 && minutes == 1) || (hours == 1 && minutes == 0)
         let kick = kicker(phase: .upcoming, unit: .hours, count: singular ? 1 : 2, locale: locale)
-        let body: String
-        if hours > 0 && minutes > 0 {
-            body = "\(hours) \(hoursAbbrev(locale)) \(minutes) \(minutesAbbrev(locale))"
-        } else if hours > 0 {
-            body = "\(hours) \(hoursAbbrev(locale))"
-        } else {
-            body = "\(max(minutes, 0)) \(minutesAbbrev(locale))"
-        }
+        let body = clockBody(hours: hours, minutes: minutes, locale: locale)
         if kick.isEmpty { return body }
         return "\(kick) \(body)"
     }

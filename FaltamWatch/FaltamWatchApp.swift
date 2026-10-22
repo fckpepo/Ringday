@@ -14,6 +14,7 @@ struct FaltamWatchApp: App {
         entitlements.forceUnlocked = LaunchFlags.unlocked
         if LaunchFlags.demoData {
             library.seedDemoIfEmpty()
+            library.localizeDemoNames()
         }
         library.setUnlocked(entitlements.hasAccess)
         WatchSync.shared.attach(library, entitlements: entitlements)

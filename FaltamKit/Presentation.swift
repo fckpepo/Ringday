@@ -7,6 +7,8 @@ public struct CountdownPresentation: Equatable, Sendable {
     public var sentence: String
     /// Count without the event name. List rows use this under the title.
     public var countLine: String
+    /// Symbol row and inline widgets: "45 dias" or "5 h 28 min", without the event name or the kicker.
+    public var compactCount: String = ""
     /// Static "6:12" for widgets. Nil when the face shows a day count or "Hoje é o dia".
     public var clockText: String? = nil
     /// Live timer on the detail hero while a timed event is inside the next 24 hours.
@@ -41,12 +43,14 @@ public enum CountdownPresentationBuilder {
                 unitLabel = L10n.minutesAbbrev(locale)
             }
             let line = L10n.clockCount(hours: hours, minutes: minutes, locale: locale)
+            let compact = L10n.clockBody(hours: hours, minutes: minutes, locale: locale)
             return CountdownPresentation(
                 kicker: kicker,
                 number: hours > 0 ? hours : minutes,
                 unit: unitLabel,
                 sentence: "\(line) · \(name)",
                 countLine: line,
+                compactCount: compact,
                 clockText: clockText,
                 timerTarget: reading.target,
                 showsToday: false,
@@ -63,6 +67,9 @@ public enum CountdownPresentationBuilder {
             ? ""
             : L10n.unitLabel(phase: reading.phase, unit: unit, count: count, locale: locale)
         let line = L10n.countLine(showsToday: showsToday, phase: reading.phase, unit: unit, count: count, locale: locale)
+        let compact = showsToday
+            ? L10n.todayCompact(locale)
+            : (unitLabel.isEmpty ? String(count) : "\(count) \(unitLabel)")
         return CountdownPresentation(
             kicker: kicker,
             number: showsToday ? nil : count,
@@ -71,6 +78,7 @@ public enum CountdownPresentationBuilder {
                 ? L10n.sentence(phase: .today, unit: .days, count: 0, name: name, locale: locale)
                 : L10n.sentence(phase: reading.phase, unit: unit, count: count, name: name, locale: locale),
             countLine: line,
+            compactCount: compact,
             showsToday: showsToday,
             progress: reading.progress,
             phase: reading.phase

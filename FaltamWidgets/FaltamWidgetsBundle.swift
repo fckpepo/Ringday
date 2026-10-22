@@ -5,6 +5,7 @@ import WidgetKit
 struct FaltamWidgetsBundle: WidgetBundle {
     var body: some Widget {
         CountdownWidget()
+        UpcomingWidget()
         CountdownLiveActivityWidget()
     }
 }

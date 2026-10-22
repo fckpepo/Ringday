@@ -20,6 +20,7 @@ struct WidgetGalleryView: View {
                 ForEach(Array(WidgetStyle.allCases.enumerated()), id: \.element.id) { index, style in
                     styleSection(style, index: index)
                 }
+                upcomingSection
                 liveSection
             }
             .padding(16)
@@ -59,6 +60,42 @@ struct WidgetGalleryView: View {
             .clipShape(RoundedRectangle(cornerRadius: family == .inline ? 8 : 22, style: .continuous))
             .environment(\.colorScheme, standby ? .dark : .light)
             .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var upcomingSection: some View {
+        let rows = library.sortedEvents().filter { library.reading(for: $0).phase != .past }.prefix(3).map { event in
+            var model = library.faceModel(for: event)
+            model.style = .classic
+            return model
+        }
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(L10n.upcomingWidgetName)
+                .font(.title2.bold())
+            UpcomingFace(rows: Array(rows), locked: false)
+                .padding(8)
+                .frame(width: 338, height: 158)
+                .background { paletteBackdrop(rows.first) }
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            UpcomingFace(rows: Array(rows), locked: false)
+                .padding(8)
+                .frame(width: 338, height: 354)
+                .background { paletteBackdrop(rows.first) }
+                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            UpcomingFace(rows: [], locked: true)
+                .padding(8)
+                .frame(width: 338, height: 158)
+                .background(Color.gray.opacity(0.15), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        }
+    }
+
+    private func paletteBackdrop(_ model: CountdownFaceModel?) -> some View {
+        Group {
+            if let model {
+                EventPalette.named(model.paletteID).gradient
+            } else {
+                Color.gray.opacity(0.2)
+            }
+        }
     }
 
     private var liveSection: some View {

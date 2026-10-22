@@ -7,14 +7,40 @@ Faltam mostra quantos dias faltam para uma data — ou há quantos dias ela pass
 - Contagem grande, com transição numérica e háptica. A unidade alterna entre dias, semanas e horas. No dia, o app diz “Hoje é o dia”, com confete.
 - Até 3 contagens ativas de graça. Eventos passados viram “Há X dias” e não ocupam essa vaga. Cores de uma paleta fixa, emoji ou SF Symbol.
 - Anel de progresso: quanto da espera já passou desde que a contagem foi criada. Numa repetição, o anel recomeça no ciclo atual.
-- Widget na Tela de Início (pequeno, médio e grande), na Tela Bloqueada (circular, retangular e inline) e no StandBy. O estilo Clássico é grátis.
+- Widget na Tela de Início (pequeno, médio e grande), na Tela Bloqueada (circular, retangular e inline) e no StandBy. Os estilos Clássico e Anel são grátis.
 - Sugestões no primeiro uso: Próxima viagem, Natal, Aniversário e Fim do ano. Um toque cria.
 - Importar um evento do Calendário.
 - Atalhos e Siri: “Quantos dias faltam para Natal no Faltam?”. A frase leva o nome do app porque a Apple exige isso nos App Shortcuts.
 - Avisos locais em 100, 50, 30, 7 e 1 dias, e no dia. O pedido de permissão acontece ao salvar uma contagem, não na abertura.
 - Card para compartilhar. Grátis, com a marca “Feito com Faltam”. Desbloqueado, sem marca.
 
-A compra única `io.mietto.faltam.unlock` libera contagens sem limite, o app e as complicações do Apple Watch, os outros estilos de widget, foto de fundo, fontes, Live Activity e Dynamic Island, alertas nos dias que você escolher, repetição anual ou mensal (29 de fevereiro e dias 31 caem no último dia do mês) e a lista de preparo. O paywall só aparece quando você pede um recurso bloqueado, por exemplo a quarta contagem. Não abre no lançamento. Não há iCloud nesta versão.
+A repetição anual e mensal faz parte do plano grátis. 29 de fevereiro e o dia 31 caem no último dia válido do mês.
+
+## Grátis vs Pro
+
+A compra única é `io.mietto.faltam.unlock`. O paywall só aparece num momento natural: a quarta contagem ativa, um estilo ou tema bloqueado, a lista de preparo, a Live Activity, alertas personalizados ou o widget Próximas. Não abre no lançamento. Não há iCloud nesta versão.
+
+| | Grátis | Pro |
+| --- | --- | --- |
+| Contagens ativas | Até 3 | Sem limite |
+| Eventos passados | Sem limite | Sem limite |
+| Tamanhos de widget | Início, Tela Bloqueada e StandBy | Os mesmos |
+| Estilos de widget | Clássico e Anel | Também Mínimo, Foto e Grande |
+| Avisos | 100, 50, 30, 7, 1 dias e no dia | Dias escolhidos por você |
+| Confete no dia | Sim | Sim |
+| Repetição anual e mensal | Sim | Sim |
+| Importar do Calendário | Sim | Sim |
+| Siri e Atalhos | Sim | Sim |
+| Dias, semanas e horas | Sim | Sim |
+| Anel de progresso | Sim | Sim |
+| Sugestões no primeiro uso | Sim | Sim |
+| Card de compartilhamento | Com “Feito com Faltam” | Sem marca |
+| Apple Watch | — | App e complicações |
+| Foto de fundo | — | Widgets e card |
+| Temas | Padrão | Serifado e Mono |
+| Live Activity e Dynamic Island | — | Sim |
+| Lista de preparo | — | Sim |
+| Widget Próximas | — | As 3 próximas contagens |
 
 O relógio, sem a compra, mostra “Desbloqueie no iPhone”. A compra é conferida pelo StoreKit no relógio e também chega pelo WatchConnectivity. As fotos ficam no iPhone.
 
@@ -56,7 +82,7 @@ xcodebuild -project Faltam.xcodeproj -scheme Faltam \
 
 No scheme, os argumentos `-demoData`, `-unlocked`, `-skipOnboarding` e `-onboarding` vêm desligados. Os quatro só valem em Debug.
 
-- `-demoData` cria cinco contagens: uma em 72 dias, uma nas próximas 6 horas, uma viagem com lista de preparo (o anel começa perto de 60% da espera), um aniversário em 29 de fevereiro que se repete (perto de 65% do ciclo atual), e um Réveillon passado.
+- `-demoData` cria cinco contagens no idioma do app: formatura em 72 dias, consulta nas próximas 6 horas, próxima viagem com lista de preparo (o anel começa perto de 60% da espera), aniversário da Ana em 29 de fevereiro (perto de 65% do ciclo atual) e Réveillon passado. Abrir de novo com a flag atualiza esses nomes se o idioma mudou.
 - `-unlocked` simula a compra.
 - `-skipOnboarding` pula as sugestões.
 - `-onboarding` força o primeiro uso.
