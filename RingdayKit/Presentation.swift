@@ -21,6 +21,14 @@ public struct CountdownPresentation: Equatable, Sendable {
     /// Count-up secondary line: the start date, such as "Desde 10 de out. de 2026".
     public var sinceLine: String = ""
     public var kind: EventKind = .countdown
+
+    /// VoiceOver label for a list row. Day 0 count-up phrases omit the title, so the name is included here.
+    public func listAccessibilityLabel(name: String) -> String {
+        if kind == .countUp {
+            return showsToday ? "\(name), \(phrase)" : phrase
+        }
+        return "\(name), \(countLine)"
+    }
 }
 
 public enum CountdownPresentationBuilder {

@@ -309,8 +309,63 @@ final class FeatureGateTests: XCTestCase {
         XCTAssertEqual(L10n.countUpPhraseToday(locale: Locale(identifier: "zh-Hans")), "今天开始")
         let portuguese = Locale(identifier: "pt-BR")
         XCTAssertEqual(L10n.t("editor.title.new.countUp", "Nova contagem crescente", locale: portuguese), "Nova contagem crescente")
+        XCTAssertEqual(L10n.t("editor.title.edit.countUp", "Editar contagem crescente", locale: portuguese), "Editar contagem crescente")
         XCTAssertEqual(L10n.t("editor.title.new.countUp", "Nova contagem crescente", locale: english), "New count-up")
-        XCTAssertEqual(L10n.t("editor.title.edit.countUp", "Editar contagem crescente", locale: Locale(identifier: "de")), "Aufwärtszählung bearbeiten")
+        XCTAssertEqual(L10n.t("editor.title.edit.countUp", "Editar contagem crescente", locale: english), "Edit count-up")
+        let german = Locale(identifier: "de")
+        XCTAssertEqual(L10n.t("editor.title.new", "Nova contagem", locale: german), "Neuer Countdown")
+        XCTAssertEqual(L10n.t("editor.title.new.countUp", "Nova contagem crescente", locale: german), "Neuer Zähler")
+        XCTAssertEqual(L10n.t("editor.title.edit.countUp", "Editar contagem crescente", locale: german), "Zähler ändern")
+        XCTAssertEqual(L10n.t("editor.title.new.countUp", "Nova contagem crescente", locale: Locale(identifier: "es")), "Nueva cuenta progresiva")
+        XCTAssertEqual(L10n.t("editor.title.edit.countUp", "Editar contagem crescente", locale: Locale(identifier: "es")), "Editar cuenta progresiva")
+        XCTAssertEqual(L10n.t("editor.title.new.countUp", "Nova contagem crescente", locale: Locale(identifier: "fr")), "Nouveau compteur")
+        XCTAssertEqual(L10n.t("editor.title.edit.countUp", "Editar contagem crescente", locale: Locale(identifier: "fr")), "Modifier le compteur")
+        XCTAssertEqual(L10n.t("editor.title.new.countUp", "Nova contagem crescente", locale: Locale(identifier: "ja")), "新しいカウントアップ")
+        XCTAssertEqual(L10n.t("editor.title.edit.countUp", "Editar contagem crescente", locale: Locale(identifier: "ja")), "カウントアップを編集")
+        XCTAssertEqual(L10n.t("editor.title.new.countUp", "Nova contagem crescente", locale: Locale(identifier: "zh-Hans")), "新建正计时")
+    }
+
+    func testCountUpDayZeroPhraseReachesListAccessibilityLabels() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let start = calendar.date(from: DateComponents(year: 2026, month: 10, day: 22, hour: 15))!
+        let reading = CountdownMath.countUpReading(start: start, now: start, calendar: calendar)
+        XCTAssertEqual(reading.days, 0)
+
+        let english = Locale(identifier: "en")
+        let englishPresentation = CountdownPresentationBuilder.make(
+            reading: reading,
+            unit: .days,
+            name: "smoke-free",
+            locale: english
+        )
+        XCTAssertEqual(englishPresentation.phrase, "Starts today")
+        XCTAssertEqual(englishPresentation.sentence, "Starts today")
+        XCTAssertEqual(englishPresentation.listAccessibilityLabel(name: "smoke-free"), "smoke-free, Starts today")
+        XCTAssertEqual(englishPresentation.compactCount, "Today")
+
+        let german = Locale(identifier: "de")
+        let germanPresentation = CountdownPresentationBuilder.make(
+            reading: reading,
+            unit: .days,
+            name: "rauchfrei",
+            locale: german
+        )
+        XCTAssertEqual(germanPresentation.phrase, "Ab heute")
+        XCTAssertEqual(germanPresentation.sentence, "Ab heute")
+        XCTAssertEqual(germanPresentation.listAccessibilityLabel(name: "rauchfrei"), "rauchfrei, Ab heute")
+        XCTAssertEqual(germanPresentation.compactCount, "Heute")
+
+        let later = calendar.date(byAdding: .day, value: 3, to: calendar.startOfDay(for: start))!
+        let elapsed = CountdownMath.countUpReading(start: start, now: later, calendar: calendar)
+        let elapsedPresentation = CountdownPresentationBuilder.make(
+            reading: elapsed,
+            unit: .days,
+            name: "smoke-free",
+            locale: english
+        )
+        XCTAssertEqual(elapsedPresentation.phrase, "3 days smoke-free")
+        XCTAssertEqual(elapsedPresentation.listAccessibilityLabel(name: "smoke-free"), "3 days smoke-free")
     }
 
     func testSmokeFreeSuggestionStartsTodayAsCountUp() {

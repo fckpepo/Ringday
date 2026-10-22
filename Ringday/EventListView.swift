@@ -168,7 +168,7 @@ struct EventListView: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityLine(event.name, presentation))
+        .accessibilityLabel(presentation.listAccessibilityLabel(name: event.name))
     }
 
     private func compactCard(_ event: CountdownEvent) -> some View {
@@ -209,14 +209,7 @@ struct EventListView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityLine(event.name, presentation))
-    }
-
-    private func accessibilityLine(_ name: String, _ presentation: CountdownPresentation) -> String {
-        if presentation.kind == .countUp {
-            return presentation.showsToday ? "\(name), \(presentation.phrase)" : presentation.phrase
-        }
-        return "\(name), \(presentation.countLine)"
+        .accessibilityLabel(presentation.listAccessibilityLabel(name: event.name))
     }
 
     /// Big digits plus a short unit. Clock readouts stay one labeled string so the minutes are not dropped.

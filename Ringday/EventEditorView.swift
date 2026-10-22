@@ -240,12 +240,27 @@ struct EventEditorView: View {
         .navigationBarTitleDisplayMode(.inline)
         .ringdayScrollToolbar()
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(editorTitle)
+                    .font(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
+            }
             ToolbarItem(placement: .cancellationAction) {
-                Button(L10n.cancel) { dismiss() }
+                // The title-string button becomes a bar item and drops its identifier.
+                Button(action: { dismiss() }) {
+                    Text(L10n.cancel)
+                }
+                .accessibilityIdentifier("editor.cancel")
+                .accessibilityLabel(L10n.cancel)
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button(L10n.save, action: save)
-                    .accessibilityIdentifier("event.save")
+                Button(action: save) {
+                    Text(L10n.save)
+                }
+                .accessibilityIdentifier("editor.save")
+                .accessibilityLabel(L10n.save)
             }
         }
         .onAppear(perform: load)

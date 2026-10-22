@@ -2463,7 +2463,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Editar cuenta adelante"
+            "value": "Editar cuenta progresiva"
           }
         },
         "zh-Hans": {
@@ -2481,13 +2481,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aufwärtszählung bearbeiten"
+            "value": "Zähler ändern"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modifier le compte croissant"
+            "value": "Modifier le compteur"
           }
         }
       }
@@ -2510,7 +2510,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nueva cuenta adelante"
+            "value": "Nueva cuenta progresiva"
           }
         },
         "zh-Hans": {
@@ -2528,13 +2528,13 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neue Aufwärtszählung"
+            "value": "Neuer Zähler"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nouveau compte croissant"
+            "value": "Nouveau compteur"
           }
         }
       }

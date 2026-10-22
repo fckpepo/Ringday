@@ -2,6 +2,17 @@
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.3] - 2026-10-22
+
+### Corrigido
+
+- No editor, Salvar e Cancelar entram na árvore de acessibilidade. Os identificadores ficam no próprio botão: `editor.save` e `editor.cancel`. O VoiceOver lê o rótulo localizado, como “Salvar” e “Cancelar”.
+- O título do editor fica no centro da barra e reduz até 70% para caber entre Cancelar e Salvar. Ele continua o cabeçalho de navegação do VoiceOver. A contagem crescente em alemão fica “Neuer Zähler” e “Zähler ändern”. Nos outros idiomas o título é a frase natural, como “Nova contagem crescente”.
+
+### Adicionado
+
+- O teste do dia 0 confirma a frase “Starts today” em inglês e “Ab heute” em alemão na frase, na sentença e no rótulo de acessibilidade da linha da lista. O número grande continua “Today” e “Heute”.
+
 ## [0.5.2] - 2026-10-22
 
 ### Alterado

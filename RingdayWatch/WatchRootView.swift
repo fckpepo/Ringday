@@ -98,9 +98,7 @@ struct WatchRootView: View {
     private func eventRow(_ event: CountdownEvent) -> some View {
         let presentation = library.faceModel(for: event).presentation
         let pair = watchCount(presentation)
-        let label = presentation.kind == .countUp
-            ? (presentation.showsToday ? "\(event.name), \(presentation.phrase)" : presentation.phrase)
-            : "\(event.name), \(presentation.countLine)"
+        let label = presentation.listAccessibilityLabel(name: event.name)
         return NavigationLink {
             WatchDetail(eventID: event.id)
         } label: {
