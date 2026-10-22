@@ -6,14 +6,20 @@ struct WatchRootView: View {
     @Environment(EntitlementStore.self) private var entitlements
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if !entitlements.didCheck && !entitlements.forceUnlocked {
-                    ProgressView()
-                } else if entitlements.hasAccess {
-                    list
-                } else {
-                    locked
+        if LaunchFlags.screen == "watchgallery" {
+            NavigationStack {
+                WatchGalleryView()
+            }
+        } else {
+            NavigationStack {
+                Group {
+                    if !entitlements.didCheck && !entitlements.forceUnlocked {
+                        ProgressView()
+                    } else if entitlements.hasAccess {
+                        list
+                    } else {
+                        locked
+                    }
                 }
             }
         }
@@ -52,12 +58,13 @@ struct WatchRootView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(event.name)
                             .lineLimit(1)
-                        Text(library.faceModel(for: event).presentation.sentence)
+                        Text(library.faceModel(for: event).presentation.countLine)
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                             .lineLimit(2)
                     }
                 }
+                .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("watch.event")
             }
         }
@@ -70,44 +77,76 @@ private struct WatchDetail: View {
     @Environment(EntitlementStore.self) private var entitlements
     var eventID: UUID
 
+    @State private var clockTick = Date.now
+
     var body: some View {
         if let event = library.event(id: eventID) {
-            let model = library.faceModel(for: event)
-            ScrollView {
-                VStack(spacing: 8) {
-                    CountdownFace(model: model, family: .hero)
-                    Picker(L10n.unitToggle, selection: unitBinding) {
-                        ForEach(DisplayUnit.allCases) { unit in
-                            Text(L10n.unitName(unit)).tag(unit)
-                        }
-                    }
-                    .accessibilityIdentifier("unit.toggle")
-                    if entitlements.hasAccess {
-                        ForEach(event.checklistSorted, id: \.id) { item in
-                            Button {
-                                library.toggleChecklist(eventID: event.id, itemID: item.id)
-                            } label: {
-                                HStack {
-                                    Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
-                                    Text(item.title)
-                                        .lineLimit(2)
-                                }
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityIdentifier("checklist.toggle")
-                        }
-                    }
-                }
-                .padding(.horizontal, 4)
+            ViewThatFits(in: .vertical) {
+                column(event, checklistLimit: 3)
+                column(event, checklistLimit: 0)
             }
             .navigationTitle(event.name)
             .sensoryFeedback(.selection, trigger: library.unit)
+            .task(id: event.id) {
+                while !Task.isCancelled {
+                    try? await Task.sleep(nanoseconds: 30 * 1_000_000_000)
+                    if Task.isCancelled { return }
+                    clockTick = .now
+                }
+            }
         } else {
             Text(L10n.widgetEmpty)
         }
     }
 
-    private var unitBinding: Binding<DisplayUnit> {
-        Binding(get: { library.unit }, set: { library.setUnit($0) })
+    private func column(_ event: CountdownEvent, checklistLimit: Int) -> some View {
+        let _ = clockTick
+        return VStack(spacing: 4) {
+            CountdownFace(model: library.faceModel(for: event), family: .watch)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(minHeight: 64)
+            HStack(spacing: 4) {
+                ForEach(DisplayUnit.allCases) { unit in
+                    Button {
+                        library.setUnit(unit)
+                    } label: {
+                        Text(L10n.unitName(unit))
+                            .font(.system(size: 11, weight: library.unit == unit ? .bold : .regular))
+                            .minimumScaleFactor(0.4)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.vertical, 4)
+                    .background(
+                        library.unit == unit ? Color.accentColor.opacity(0.28) : Color.gray.opacity(0.18),
+                        in: Capsule()
+                    )
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("unit.toggle")
+            .accessibilityLabel(L10n.unitToggle)
+            if entitlements.hasAccess, checklistLimit > 0 {
+                ForEach(event.checklistSorted.prefix(checklistLimit), id: \.id) { item in
+                    Button {
+                        library.toggleChecklist(eventID: event.id, itemID: item.id)
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: item.isDone ? "checkmark.circle.fill" : "circle")
+                                .font(.caption2)
+                            Text(item.title)
+                                .font(.caption2)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("checklist.toggle")
+                }
+            }
+        }
+        .padding(.horizontal, 4)
     }
 }

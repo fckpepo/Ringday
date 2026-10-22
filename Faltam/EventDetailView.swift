@@ -13,6 +13,9 @@ struct EventDetailView: View {
     @State private var celebrateToken = 0
     @State private var checklistTitle = ""
     @State private var confirmDelete = false
+    @State private var showShare = false
+    @State private var didOpenShare = false
+    @State private var clockTick = Date.now
     @Environment(\.dismiss) private var dismiss
 
     private var event: CountdownEvent? { library.event(id: eventID) }
@@ -28,6 +31,7 @@ struct EventDetailView: View {
     }
 
     private func content(_ event: CountdownEvent) -> some View {
+        let _ = clockTick
         let model = library.faceModel(for: event)
         let reading = library.reading(for: event)
         return ScrollView {
@@ -61,23 +65,31 @@ struct EventDetailView: View {
                     .foregroundStyle(.secondary)
 
                 checklist(event)
-                share(model)
+                shareButton
             }
             .padding(20)
+            .padding(.bottom, 32)
         }
+        .safeAreaPadding(.bottom, 12)
         .navigationTitle(event.name)
         .navigationBarTitleDisplayMode(.inline)
         .faltamScrollToolbar()
         .background(alignment: .top) { ConfettiView(active: confetti, colors: confettiColors(event)) }
         .sensoryFeedback(.success, trigger: celebrateToken)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
                 Button(L10n.edit) { showEditor = true }
                     .accessibilityIdentifier("event.edit")
-            }
-            ToolbarItem(placement: .topBarLeading) {
-                Button(L10n.delete, role: .destructive) { confirmDelete = true }
+                Menu {
+                    Button(role: .destructive) { confirmDelete = true } label: {
+                        Label(L10n.delete, systemImage: "trash")
+                    }
                     .accessibilityIdentifier("event.delete")
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                }
+                .accessibilityIdentifier("event.more")
+                .accessibilityLabel(L10n.more)
             }
         }
         .confirmationDialog(L10n.deleteConfirm, isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -91,12 +103,54 @@ struct EventDetailView: View {
                 EventEditorView(eventID: event.id, paywall: $paywall)
             }
         }
+        .sheet(isPresented: $showShare) {
+            NavigationStack {
+                ScrollView {
+                    ShareCardView(model: model, showsWatermark: FeatureGate.showsWatermark(isUnlocked: entitlements.hasAccess))
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, 12)
+                    ShareExportButton(model: model, showsWatermark: FeatureGate.showsWatermark(isUnlocked: entitlements.hasAccess))
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 24)
+                }
+                .navigationTitle(L10n.share)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(L10n.cancel) { showShare = false }
+                    }
+                }
+            }
+        }
         .onAppear {
+            if highlightShare, !didOpenShare {
+                didOpenShare = true
+                showShare = true
+            }
             guard library.shouldCelebrate(event) else { return }
             confetti = true
             celebrateToken += 1
             library.markCelebrated(id: event.id)
         }
+        .task(id: event.id) {
+            while !Task.isCancelled {
+                let reading = library.reading(for: event)
+                let until = reading.target.timeIntervalSinceNow
+                let delay = reading.usesClock ? min(30, max(1, until)) : 60
+                try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+                if Task.isCancelled { return }
+                clockTick = .now
+            }
+        }
+    }
+
+    private var shareButton: some View {
+        Button { showShare = true } label: {
+            Label(L10n.share, systemImage: "square.and.arrow.up")
+                .frame(maxWidth: .infinity)
+        }
+        .faltamGlassButton(prominent: true)
+        .accessibilityIdentifier("share.open")
     }
 
     private var unitBinding: Binding<DisplayUnit> {
@@ -154,20 +208,6 @@ struct EventDetailView: View {
             }
             .disabled(checklistTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
-    }
-
-    private func share(_ model: CountdownFaceModel) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(L10n.sharePreview)
-                .font(.headline)
-            ShareCardView(model: model, showsWatermark: FeatureGate.showsWatermark(isUnlocked: entitlements.hasAccess))
-                .frame(maxWidth: .infinity)
-                .scaleEffect(0.72)
-                .frame(height: 420)
-            ShareExportButton(model: model, showsWatermark: FeatureGate.showsWatermark(isUnlocked: entitlements.hasAccess))
-        }
-        .padding(16)
-        .faltamGlass(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
     private func confettiColors(_ event: CountdownEvent) -> [Color] {

@@ -57,6 +57,27 @@ public enum L10n {
     public static var unitToggle: String { t("unit.toggle", "Unidade") }
     public static var todayKicker: String { t("hero.today", "Hoje é o dia") }
     public static var todaySubtitle: String { t("hero.today.subtitle", "É o dia") }
+    public static var todayCompact: String { t("hero.today.compact", "Hoje") }
+    public static var more: String { t("common.more", "Mais") }
+    public static var galleryTitle: String { t("gallery.title", "Widgets") }
+    public static var galleryStandBy: String { t("gallery.standby", "StandBy") }
+    public static var galleryLive: String { t("gallery.live", "Atividade ao vivo") }
+    public static var galleryCompact: String { t("gallery.island.compact", "Ilha compacta") }
+    public static var galleryExpanded: String { t("gallery.island.expanded", "Ilha expandida") }
+    public static var galleryComplications: String { t("gallery.complications", "Complicações") }
+    public static var galleryLock: String { t("gallery.lock", "Tela bloqueada") }
+
+    public static func galleryFamily(_ id: String) -> String {
+        switch id {
+        case "small": t("gallery.family.small", "Pequeno")
+        case "medium": t("gallery.family.medium", "Médio")
+        case "large": t("gallery.family.large", "Grande")
+        case "circular": t("gallery.family.circular", "Circular")
+        case "rectangular": t("gallery.family.rectangular", "Retangular")
+        case "inline": t("gallery.family.inline", "Em linha")
+        default: id
+        }
+    }
     public static var paywallTitle: String { t("pay.title", "Faltam Completo") }
     public static var lifetimeTitle: String { t("pay.lifetimeTitle", "Vitalício") }
     public static var lifetimeDetail: String { t("pay.lifetimeDetail", "Pague uma vez, use para sempre") }
@@ -249,6 +270,39 @@ public enum L10n {
         case (true, .hours, true): return t("unit.past.hours.one", "hora", locale: locale)
         case (true, .hours, false): return t("unit.past.hours.other", "horas", locale: locale)
         }
+    }
+
+    public static func hoursAbbrev(_ locale: Locale = .current) -> String {
+        t("unit.hours.abbrev", "h", locale: locale)
+    }
+
+    public static func minutesAbbrev(_ locale: Locale = .current) -> String {
+        t("unit.minutes.abbrev", "min", locale: locale)
+    }
+
+    /// Count without the event name: "Faltam 45 dias", "Hoje é o dia", "Há 295 dias".
+    public static func countLine(showsToday: Bool, phase: CountdownPhase, unit: DisplayUnit, count: Int, locale: Locale = .current) -> String {
+        if showsToday { return t("hero.today", "Hoje é o dia", locale: locale) }
+        let kick = kicker(phase: phase, unit: unit, count: count, locale: locale)
+        let label = unitLabel(phase: phase, unit: unit, count: count, locale: locale)
+        if kick.isEmpty { return "\(count) \(label)" }
+        return "\(kick) \(count) \(label)"
+    }
+
+    /// "Faltam 6 h" or "Faltam 6 h 12 min". The kicker follows the upcoming strings.
+    public static func clockCount(hours: Int, minutes: Int, locale: Locale = .current) -> String {
+        let singular = (hours == 0 && minutes == 1) || (hours == 1 && minutes == 0)
+        let kick = kicker(phase: .upcoming, unit: .hours, count: singular ? 1 : 2, locale: locale)
+        let body: String
+        if hours > 0 && minutes > 0 {
+            body = "\(hours) \(hoursAbbrev(locale)) \(minutes) \(minutesAbbrev(locale))"
+        } else if hours > 0 {
+            body = "\(hours) \(hoursAbbrev(locale))"
+        } else {
+            body = "\(max(minutes, 0)) \(minutesAbbrev(locale))"
+        }
+        if kick.isEmpty { return body }
+        return "\(kick) \(body)"
     }
 
     public static func sentence(phase: CountdownPhase, unit: DisplayUnit, count: Int, name: String, locale: Locale = .current) -> String {

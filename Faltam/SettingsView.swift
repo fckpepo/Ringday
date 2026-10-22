@@ -20,24 +20,18 @@ struct SettingsView: View {
 
             Section(L10n.appearance) {
                 ForEach(CountdownTheme.allCases) { theme in
-                    Button {
+                    choiceRow(
+                        title: L10n.themeName(theme),
+                        locked: !theme.isFree && !entitlements.hasAccess,
+                        selected: library.theme == theme,
+                        identifier: "theme.\(theme.rawValue)"
+                    ) {
                         if theme.isFree || entitlements.hasAccess {
                             library.setTheme(theme)
                         } else {
                             paywall = .theme
                         }
-                    } label: {
-                        HStack {
-                            Text(L10n.themeName(theme))
-                            Spacer()
-                            if !theme.isFree && !entitlements.hasAccess {
-                                Image(systemName: "lock.fill")
-                            } else if library.theme == theme {
-                                Image(systemName: "checkmark")
-                            }
-                        }
                     }
-                    .accessibilityIdentifier("theme.\(theme.rawValue)")
                 }
                 if !entitlements.hasAccess {
                     Text(L10n.themeLocked)
@@ -48,24 +42,18 @@ struct SettingsView: View {
 
             Section {
                 ForEach(WidgetStyle.allCases) { style in
-                    Button {
+                    choiceRow(
+                        title: L10n.styleName(style),
+                        locked: !style.isFree && !entitlements.hasAccess,
+                        selected: library.widgetStyle == style,
+                        identifier: "widget.style.\(style.rawValue)"
+                    ) {
                         if style.isFree || entitlements.hasAccess {
                             library.setWidgetStyle(style)
                         } else {
                             paywall = .style
                         }
-                    } label: {
-                        HStack {
-                            Text(L10n.styleName(style))
-                            Spacer()
-                            if !style.isFree && !entitlements.hasAccess {
-                                Image(systemName: "lock.fill")
-                            } else if library.widgetStyle == style {
-                                Image(systemName: "checkmark")
-                            }
-                        }
                     }
-                    .accessibilityIdentifier("widget.style.\(style.rawValue)")
                 }
             } header: {
                 Text(L10n.widgetSection)
@@ -136,6 +124,32 @@ struct SettingsView: View {
         }
         .navigationTitle(L10n.tabSettings)
         .faltamScrollToolbar()
+    }
+
+    private func choiceRow(title: String, locked: Bool, selected: Bool, identifier: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Text(title)
+                Spacer(minLength: 8)
+                if locked {
+                    Image(systemName: "lock.fill")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                } else if selected {
+                    Image(systemName: "checkmark")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.accentColor)
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(identifier)
+        .accessibilityLabel(title)
+        .accessibilityValue(locked ? L10n.locked : "")
     }
 
     private var unitBinding: Binding<DisplayUnit> {

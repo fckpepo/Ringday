@@ -56,12 +56,12 @@ xcodebuild -project Faltam.xcodeproj -scheme Faltam \
 
 No scheme, os argumentos `-demoData`, `-unlocked`, `-skipOnboarding` e `-onboarding` vêm desligados. Os quatro só valem em Debug.
 
-- `-demoData` cria cinco contagens: uma em 72 dias, uma nas próximas 6 horas, uma viagem com lista de preparo, um aniversário em 29 de fevereiro que se repete, e um Réveillon passado.
+- `-demoData` cria cinco contagens: uma em 72 dias, uma nas próximas 6 horas, uma viagem com lista de preparo (o anel começa perto de 60% da espera), um aniversário em 29 de fevereiro que se repete (perto de 65% do ciclo atual), e um Réveillon passado.
 - `-unlocked` simula a compra.
 - `-skipOnboarding` pula as sugestões.
 - `-onboarding` força o primeiro uso.
 - `-tab 0` abre Contagens e `-tab 1` abre Ajustes.
-- `-screen` aceita `list`, `detail`, `editor`, `paywall`, `settings`, `onboarding`, `checklist` ou `share`.
+- `-screen` aceita `list`, `detail`, `editor`, `paywall`, `settings`, `onboarding`, `checklist`, `share` ou `widgets`. `share` abre o detalhe já na folha de compartilhar. `widgets` mostra a galeria dos widgets, da Live Activity e da Dynamic Island com os eventos de demonstração. No app do Watch, `-screen watchgallery` mostra as complicações.
 
 A configuração StoreKit `Faltam.storekit` está ligada aos schemes Faltam e FaltamWatch. O produto não consumível é `io.mietto.faltam.unlock`.
 

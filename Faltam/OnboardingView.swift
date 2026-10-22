@@ -40,7 +40,9 @@ struct OnboardingView: View {
                 .accessibilityIdentifier("onboarding.skip")
             }
             .padding(24)
+            .padding(.bottom, 12)
         }
+        .safeAreaPadding(.bottom, 8)
     }
 
     var onCreateBlank: () -> Void = {}

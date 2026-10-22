@@ -25,6 +25,7 @@ enum LiveCountdown {
         let state = CountdownActivityAttributes.ContentState(
             days: reading.days,
             hours: reading.hours,
+            minutes: reading.minutes,
             phaseRaw: reading.phase.rawValue,
             target: reading.target,
             name: event.name

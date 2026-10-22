@@ -63,26 +63,13 @@ struct WatchCountdownView: View {
             }
     }
 
-    @ViewBuilder
     private var content: some View {
-        if !entry.isUnlocked {
-            VStack(spacing: 2) {
-                Image(systemName: "lock.fill")
-                if family == .accessoryRectangular || family == .accessoryInline {
-                    Text(L10n.unlockOnIPhone)
-                        .font(.caption2)
-                        .lineLimit(2)
-                        .multilineTextAlignment(.center)
-                }
-            }
-            .accessibilityIdentifier("watch.locked")
-        } else {
-            CountdownFace(
-                model: entry.model,
-                family: faceFamily,
-                vibrant: renderingMode != .fullColor
-            )
-        }
+        WatchComplicationChrome(
+            model: entry.model,
+            family: faceFamily,
+            vibrant: renderingMode != .fullColor,
+            isUnlocked: entry.isUnlocked
+        )
     }
 
     private var faceFamily: CountdownFaceFamily {

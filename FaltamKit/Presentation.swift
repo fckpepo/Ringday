@@ -5,6 +5,12 @@ public struct CountdownPresentation: Equatable, Sendable {
     public var number: Int?
     public var unit: String
     public var sentence: String
+    /// Count without the event name. List rows use this under the title.
+    public var countLine: String
+    /// Static "6:12" for widgets. Nil when the face shows a day count or "Hoje é o dia".
+    public var clockText: String? = nil
+    /// Live timer on the detail hero while a timed event is inside the next 24 hours.
+    public var timerTarget: Date? = nil
     public var showsToday: Bool
     public var progress: Double
     public var phase: CountdownPhase
@@ -17,17 +23,54 @@ public enum CountdownPresentationBuilder {
         name: String,
         locale: Locale = .current
     ) -> CountdownPresentation {
+        if reading.usesClock {
+            let hours = max(0, reading.hours)
+            let minutes = max(0, reading.minutes)
+            let singular = (hours == 0 && minutes == 1) || (hours == 1 && minutes == 0)
+            let kicker = L10n.kicker(phase: .upcoming, unit: .hours, count: singular ? 1 : 2, locale: locale)
+            let clockText: String
+            let unitLabel: String
+            if hours > 0 && minutes > 0 {
+                clockText = String(format: "%d:%02d", hours, minutes)
+                unitLabel = L10n.hoursAbbrev(locale)
+            } else if hours > 0 {
+                clockText = String(hours)
+                unitLabel = L10n.hoursAbbrev(locale)
+            } else {
+                clockText = String(minutes)
+                unitLabel = L10n.minutesAbbrev(locale)
+            }
+            let line = L10n.clockCount(hours: hours, minutes: minutes, locale: locale)
+            return CountdownPresentation(
+                kicker: kicker,
+                number: hours > 0 ? hours : minutes,
+                unit: unitLabel,
+                sentence: "\(line) · \(name)",
+                countLine: line,
+                clockText: clockText,
+                timerTarget: reading.target,
+                showsToday: false,
+                progress: reading.progress,
+                phase: reading.phase
+            )
+        }
         let count = reading.count(for: unit)
-        let showsToday = reading.phase == .today && !(unit == .hours && count > 0)
-        let kicker = L10n.kicker(phase: reading.phase, unit: unit, count: count, locale: locale)
+        let showsToday = reading.phase == .today
+        let kicker = showsToday
+            ? L10n.todayKicker
+            : L10n.kicker(phase: reading.phase, unit: unit, count: count, locale: locale)
         let unitLabel = showsToday
-            ? L10n.todaySubtitle
+            ? ""
             : L10n.unitLabel(phase: reading.phase, unit: unit, count: count, locale: locale)
+        let line = L10n.countLine(showsToday: showsToday, phase: reading.phase, unit: unit, count: count, locale: locale)
         return CountdownPresentation(
-            kicker: showsToday ? kicker : kicker,
+            kicker: kicker,
             number: showsToday ? nil : count,
             unit: unitLabel,
-            sentence: L10n.sentence(phase: reading.phase, unit: unit, count: count, name: name, locale: locale),
+            sentence: showsToday
+                ? L10n.sentence(phase: .today, unit: .days, count: 0, name: name, locale: locale)
+                : L10n.sentence(phase: reading.phase, unit: unit, count: count, name: name, locale: locale),
+            countLine: line,
             showsToday: showsToday,
             progress: reading.progress,
             phase: reading.phase

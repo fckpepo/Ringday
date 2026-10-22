@@ -8,26 +8,8 @@ struct EventListView: View {
     @Binding var paywall: PaywallReason?
     @State private var editorID: UUID?
 
-    private var showOnboarding: Bool {
-        if let screen = LaunchFlags.screen,
-           ["list", "detail", "editor", "checklist", "share", "settings", "paywall"].contains(screen) {
-            return false
-        }
-        return !library.didCompleteOnboarding
-    }
-
     var body: some View {
-        Group {
-            if showOnboarding {
-                OnboardingView(paywall: $paywall, onCreate: { id in
-                    editorID = nil
-                    showEditor = false
-                    open(id)
-                }, onCreateBlank: { showEditor = true })
-            } else {
-                list
-            }
-        }
+        list
         .navigationTitle(L10n.appName)
         .faltamScrollToolbar()
         .toolbar {
@@ -104,10 +86,11 @@ struct EventListView: View {
         return HStack(spacing: 12) {
             SymbolBadge(symbolRaw: event.symbolRaw)
                 .frame(width: 36)
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(event.name)
                     .font(.headline)
-                Text(presentation.sentence)
+                Text(presentation.countLine)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
@@ -115,8 +98,10 @@ struct EventListView: View {
             Spacer()
             ProgressRing(progress: reading.progress, color: EventPalette.named(event.paletteID).color, lineWidth: 3)
                 .frame(width: 28, height: 28)
+                .accessibilityHidden(true)
         }
         .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
 
     private func addSuggestion(_ suggestion: EventSuggestion) {

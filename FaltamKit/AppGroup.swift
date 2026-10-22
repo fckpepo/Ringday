@@ -39,7 +39,8 @@ public enum LaunchFlags {
         #endif
     }
 
-    /// Screenshot routing: list, detail, editor, paywall, settings, onboarding, checklist, share.
+    /// Screenshot routing: list, detail, editor, paywall, settings, onboarding, checklist, share, widgets.
+    /// The Watch app also accepts `watchgallery`.
     public static var screen: String? {
         #if DEBUG
         value(after: "-screen")

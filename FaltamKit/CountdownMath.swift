@@ -81,6 +81,10 @@ public struct CountdownReading: Equatable, Sendable {
     public var days: Int
     public var weeks: Int
     public var hours: Int
+    /// Minute remainder beside `hours`. Zero unless the target is still ahead.
+    public var minutes: Int
+    /// Timed event still in the future and at most 24 hours away.
+    public var usesClock: Bool
     public var progress: Double
     public var target: Date
     public var showsLiveActivity: Bool
@@ -250,12 +254,22 @@ public enum CountdownMath {
         case .past:
             hours = max(0, hourCount(from: target, to: now, calendar: calendar))
         }
-        let withinDay = target.timeIntervalSince(now) <= 24 * 60 * 60 && target.timeIntervalSince(now) > 0
+        let remaining = target.timeIntervalSince(now)
+        let withinDay = remaining <= 24 * 60 * 60 && remaining > 0
+        let minuteRemainder: Int
+        if hasTime && remaining > 0 {
+            let parts = calendar.dateComponents([.hour, .minute], from: now, to: target)
+            minuteRemainder = max(0, parts.minute ?? 0)
+        } else {
+            minuteRemainder = 0
+        }
         return CountdownReading(
             phase: phase,
             days: days,
             weeks: weekCount(days: days),
             hours: hours,
+            minutes: minuteRemainder,
+            usesClock: hasTime && withinDay,
             progress: progress(createdAt: createdAt, target: target, recurrence: recurrence, anchor: anchor, hasTime: hasTime, now: now, calendar: calendar),
             target: target,
             showsLiveActivity: phase == .today || (phase == .upcoming && withinDay)

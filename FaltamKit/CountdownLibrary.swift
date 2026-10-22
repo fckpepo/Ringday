@@ -161,7 +161,8 @@ public final class CountdownLibrary {
 
     public func shouldCelebrate(_ event: CountdownEvent, now: Date = .now, calendar: Calendar = .current) -> Bool {
         let reading = reading(for: event, now: now, calendar: calendar)
-        guard reading.phase == .today else { return false }
+        guard reading.phase == .today, !reading.usesClock else { return false }
+        if event.hasTime && now < reading.target { return false }
         return event.celebratedKey != Self.dayKey(now, calendar: calendar)
     }
 
@@ -217,7 +218,7 @@ public final class CountdownLibrary {
             symbol: "emoji:🎓",
             palette: "violet",
             recurrence: .none,
-            createdAt: calendar.date(byAdding: .day, value: -20, to: now) ?? now,
+            createdAt: backdated(progress: 0.22, until: graduation, now: now),
             titles: [],
             calendar: calendar
         )
@@ -229,7 +230,7 @@ public final class CountdownLibrary {
             symbol: "emoji:✈️",
             palette: "sunset",
             recurrence: .none,
-            createdAt: now,
+            createdAt: backdated(progress: 0.60, until: trip, now: now),
             titles: [L10n.demoPassport, L10n.demoBags, L10n.demoTickets],
             calendar: calendar
         )
@@ -253,7 +254,7 @@ public final class CountdownLibrary {
             symbolRaw: "emoji:🎂",
             paletteID: "bloom",
             recurrenceRaw: Recurrence.yearly.rawValue,
-            createdAt: now
+            createdAt: backdated(progress: 0.65, until: birthdayNext, now: now)
         )
         context.insert(birthday)
         var year = calendar.component(.year, from: now)
@@ -382,6 +383,13 @@ public final class CountdownLibrary {
     public static func dayKey(_ date: Date, calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    /// Places `createdAt` so a one-off wait is `progress` of the way to `target`.
+    private func backdated(progress: Double, until target: Date, now: Date) -> Date {
+        let remaining = target.timeIntervalSince(now)
+        guard remaining > 0, progress > 0, progress < 1 else { return now }
+        return now.addingTimeInterval(-(remaining * progress / (1 - progress)))
     }
 
     private func insertDemo(

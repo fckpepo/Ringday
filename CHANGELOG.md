@@ -2,6 +2,23 @@
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.1.1] - 2026-10-22
+
+### Corrigido
+
+- O primeiro uso abre em tela cheia. «Criar do zero» e «Agora não» ficam visíveis e tocáveis, sem a barra de abas por cima.
+- A lista no iPhone e no Watch mostra só a contagem («Faltam 45 dias», «Hoje é o dia», «Há 295 dias»). O VoiceOver fala o nome e a contagem uma vez.
+- Evento com horário nas próximas 24 horas mostra as horas e os minutos que faltam, em estilo de timer no detalhe. «Hoje é o dia» aparece quando esse horário chega, ou no dia de um evento de dia inteiro. A linha repetida «É o dia» saiu.
+- Apagar saiu da barra ao lado de Voltar e foi para o menu de reticências, com confirmação.
+- O card de compartilhamento abre numa folha a partir de «Compartilhar», com margem no fim do detalhe para a barra de abas. `-screen share` abre essa folha.
+- O detalhe no Watch cabe sem rolar do 40 mm ao 49 mm. O número monoespaçado encolhe se precisar, o anel acompanha a tela e a unidade («dias») continua visível, inclusive em alemão.
+- Temas e estilos de widget bloqueados mostram um cadeado. O toque abre a compra.
+- Os dados de demonstração recuam a data de criação: o anel da viagem fica em cerca de 60% e o do aniversário em cerca de 65%.
+
+### Adicionado
+
+- No Debug, `-screen widgets` mostra os widgets reais (pequeno, médio, grande, circular, retangular, em linha e StandBy) em cada estilo, além da Live Activity e da Dynamic Island. `-screen watchgallery` mostra as complicações no Watch.
+
 ## [0.1.0] - 2026-10-22
 
 ### Adicionado

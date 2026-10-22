@@ -9,6 +9,7 @@ public enum CountdownFaceFamily: Sendable {
     case medium
     case large
     case hero
+    case watch
 }
 
 public struct SymbolBadge: View {
@@ -84,6 +85,7 @@ public struct CountdownFace: View {
                 case .medium: medium
                 case .large: large
                 case .hero: hero
+                case .watch: watch
                 }
             }
         }
@@ -97,7 +99,7 @@ public struct CountdownFace: View {
     private var usesLightText: Bool {
         if vibrant { return false }
         if model.style == .photo && photo != nil { return true }
-        return family != .hero
+        return family != .hero && family != .watch
     }
 
     private var accent: Color { vibrant ? .primary : palette.color }
@@ -130,11 +132,12 @@ public struct CountdownFace: View {
                 Text(numberText)
                     .font(.system(size: family == .corner ? 16 : 20, weight: .bold, design: design))
                     .monospacedDigit()
-                    .minimumScaleFactor(0.5)
+                    .minimumScaleFactor(0.4)
                     .lineLimit(1)
-                if !presentation.showsToday {
+                if !presentation.showsToday, !presentation.unit.isEmpty {
                     Text(shortUnit)
                         .font(.system(size: 9, weight: .semibold, design: design))
+                        .minimumScaleFactor(0.6)
                         .lineLimit(1)
                 }
             }
@@ -149,7 +152,7 @@ public struct CountdownFace: View {
                 Text(model.name)
                     .font(.headline)
                     .lineLimit(1)
-                Text(presentation.showsToday ? presentation.kicker : detailLine)
+                Text(presentation.countLine)
                     .font(.caption)
                     .lineLimit(2)
             }
@@ -168,18 +171,32 @@ public struct CountdownFace: View {
                 }
             }
             Spacer(minLength: 0)
-            Text(presentation.showsToday ? presentation.kicker : (presentation.kicker.isEmpty ? " " : presentation.kicker))
-                .font(.caption.weight(.semibold))
-                .lineLimit(1)
-            Text(numberText)
-                .font(.system(size: model.style == .bold ? 48 : 40, weight: .bold, design: design))
-                .monospacedDigit()
-                .minimumScaleFactor(0.4)
-                .lineLimit(1)
-                .contentTransition(.numericText())
-            Text(presentation.showsToday ? model.name : presentation.unit)
-                .font(.caption)
-                .lineLimit(1)
+            if presentation.showsToday {
+                Text(presentation.kicker)
+                    .font(.title3.weight(.bold))
+                    .minimumScaleFactor(0.5)
+                    .lineLimit(3)
+                Text(model.name)
+                    .font(.caption)
+                    .lineLimit(1)
+            } else {
+                if !presentation.kicker.isEmpty {
+                    Text(presentation.kicker)
+                        .font(.caption.weight(.semibold))
+                        .lineLimit(1)
+                }
+                Text(numberText)
+                    .font(.system(size: model.style == .bold ? 48 : 40, weight: .bold, design: design))
+                    .monospacedDigit()
+                    .minimumScaleFactor(0.4)
+                    .lineLimit(1)
+                    .contentTransition(.numericText())
+                if !presentation.unit.isEmpty {
+                    Text(presentation.unit)
+                        .font(.caption)
+                        .lineLimit(1)
+                }
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -197,18 +214,29 @@ public struct CountdownFace: View {
                 Text(model.name)
                     .font(.headline)
                     .lineLimit(1)
-                Text(presentation.showsToday ? presentation.kicker : presentation.kicker)
-                    .font(.subheadline)
-                    .lineLimit(1)
-                Text(numberText)
-                    .font(.system(size: model.style == .bold ? 52 : 42, weight: .bold, design: design))
-                    .monospacedDigit()
-                    .minimumScaleFactor(0.4)
-                    .lineLimit(1)
-                    .contentTransition(.numericText())
-                Text(presentation.showsToday ? presentation.unit : presentation.unit)
-                    .font(.subheadline)
-                    .lineLimit(1)
+                if presentation.showsToday {
+                    Text(presentation.kicker)
+                        .font(.title2.weight(.bold))
+                        .minimumScaleFactor(0.5)
+                        .lineLimit(2)
+                } else {
+                    if !presentation.kicker.isEmpty {
+                        Text(presentation.kicker)
+                            .font(.subheadline)
+                            .lineLimit(1)
+                    }
+                    Text(numberText)
+                        .font(.system(size: model.style == .bold ? 52 : 42, weight: .bold, design: design))
+                        .monospacedDigit()
+                        .minimumScaleFactor(0.4)
+                        .lineLimit(1)
+                        .contentTransition(.numericText())
+                    if !presentation.unit.isEmpty {
+                        Text(presentation.unit)
+                            .font(.subheadline)
+                            .lineLimit(1)
+                    }
+                }
             }
             Spacer(minLength: 0)
         }
@@ -230,18 +258,29 @@ public struct CountdownFace: View {
                         .frame(width: 92, height: 92)
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    if !presentation.showsToday && !presentation.kicker.isEmpty {
+                    if presentation.showsToday {
                         Text(presentation.kicker)
-                            .font(.title3.weight(.medium))
+                            .font(.system(size: 36, weight: .bold, design: design))
+                            .minimumScaleFactor(0.4)
+                            .lineLimit(3)
+                    } else {
+                        if !presentation.kicker.isEmpty {
+                            Text(presentation.kicker)
+                                .font(.title3.weight(.medium))
+                        }
+                        Text(numberText)
+                            .font(.system(size: model.style == .bold ? 72 : 60, weight: .bold, design: design))
+                            .monospacedDigit()
+                            .minimumScaleFactor(0.3)
+                            .lineLimit(1)
+                            .contentTransition(.numericText())
+                        if !presentation.unit.isEmpty {
+                            Text(presentation.unit)
+                                .font(.title3)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.5)
+                        }
                     }
-                    Text(numberText)
-                        .font(.system(size: model.style == .bold ? 72 : 60, weight: .bold, design: design))
-                        .monospacedDigit()
-                        .minimumScaleFactor(0.3)
-                        .lineLimit(1)
-                        .contentTransition(.numericText())
-                    Text(presentation.showsToday ? presentation.kicker : presentation.unit)
-                        .font(.title3)
                 }
                 Spacer(minLength: 0)
             }
@@ -260,16 +299,28 @@ public struct CountdownFace: View {
                 .padding(.bottom, 8)
             if presentation.showsToday {
                 Text(presentation.kicker)
-                    .font(.system(size: 52, weight: .bold, design: design))
+                    .font(.system(size: 40, weight: .bold, design: design))
                     .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.5)
-                Text(presentation.unit)
-                    .font(.title2.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .minimumScaleFactor(0.45)
+                    .lineLimit(3)
+            } else if let target = presentation.timerTarget {
+                if !presentation.kicker.isEmpty {
+                    Text(presentation.kicker)
+                        .font(.system(size: 28, weight: .semibold, design: design))
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
+                }
+                Text(target, style: .timer)
+                    .font(.system(size: 56, weight: .bold, design: design))
+                    .monospacedDigit()
+                    .minimumScaleFactor(0.35)
+                    .lineLimit(1)
             } else {
                 if !presentation.kicker.isEmpty {
                     Text(presentation.kicker)
                         .font(.system(size: 28, weight: .semibold, design: design))
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
                 }
                 Text(numberText)
                     .font(.system(size: numberSize, weight: .bold, design: design))
@@ -278,9 +329,13 @@ public struct CountdownFace: View {
                     .lineLimit(1)
                     .contentTransition(.numericText(value: Double(presentation.number ?? 0)))
                     .animation(.snappy, value: presentation.number)
-                Text(presentation.unit)
-                    .font(.system(size: 28, weight: .medium, design: design))
-                    .foregroundStyle(.secondary)
+                if !presentation.unit.isEmpty {
+                    Text(presentation.unit)
+                        .font(.system(size: 28, weight: .medium, design: design))
+                        .foregroundStyle(.secondary)
+                        .minimumScaleFactor(0.6)
+                        .lineLimit(1)
+                }
             }
         }
         .frame(maxWidth: .infinity)
@@ -292,8 +347,48 @@ public struct CountdownFace: View {
         }
     }
 
+    private var watch: some View {
+        GeometryReader { geo in
+            let side = min(geo.size.width, geo.size.height)
+            let inner = side * 0.62
+            ZStack {
+                if model.style != .minimal {
+                    ProgressRing(progress: presentation.progress, color: accent, lineWidth: max(3, side * 0.05))
+                        .padding(side * 0.02)
+                }
+                if presentation.showsToday {
+                    Text(presentation.kicker)
+                        .font(.system(size: inner * 0.28, weight: .bold, design: design))
+                        .minimumScaleFactor(0.25)
+                        .lineLimit(3)
+                        .multilineTextAlignment(.center)
+                        .frame(width: inner, height: inner)
+                } else {
+                    VStack(spacing: side * 0.01) {
+                        Text(numberText)
+                            .font(.system(size: inner * 0.52, weight: .bold, design: design))
+                            .monospacedDigit()
+                            .minimumScaleFactor(0.2)
+                            .lineLimit(1)
+                            .frame(maxWidth: inner, maxHeight: inner * 0.62)
+                        if !presentation.unit.isEmpty {
+                            Text(presentation.unit)
+                                .font(.system(size: inner * 0.22, weight: .semibold, design: design))
+                                .minimumScaleFactor(0.35)
+                                .lineLimit(1)
+                                .frame(maxWidth: inner, maxHeight: inner * 0.28)
+                        }
+                    }
+                    .frame(width: inner, height: inner)
+                }
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+    }
+
     private var numberText: String {
-        if presentation.showsToday { return "0" }
+        if let clock = presentation.clockText { return clock }
+        if presentation.showsToday { return L10n.todayCompact }
         return String(presentation.number ?? 0)
     }
 
@@ -302,13 +397,6 @@ public struct CountdownFace: View {
         if digits >= 5 { return 64 }
         if digits >= 4 { return 78 }
         return 96
-    }
-
-    private var detailLine: String {
-        if presentation.kicker.isEmpty {
-            return "\(presentation.number ?? 0) \(presentation.unit)"
-        }
-        return "\(presentation.kicker) \(presentation.number ?? 0) \(presentation.unit)"
     }
 
     private var shortUnit: String {

@@ -6,25 +6,20 @@ import WidgetKit
 struct CountdownLiveActivityWidget: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: CountdownActivityAttributes.self) { context in
-            HStack(spacing: 12) {
-                SymbolBadge(symbolRaw: context.attributes.symbolRaw, font: .title2)
-                    .foregroundStyle(EventPalette.named(context.attributes.paletteID).color)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(context.state.name)
-                        .font(.headline)
-                        .lineLimit(1)
-                    Text(headline(context.state))
-                        .font(.title2.weight(.bold))
-                        .monospacedDigit()
-                    if context.state.phase != .today {
-                        Text(context.state.target, style: .timer)
-                            .font(.caption)
-                            .monospacedDigit()
-                    }
-                }
-                Spacer(minLength: 0)
-            }
-            .padding()
+            CountdownActivityPreview(
+                name: context.state.name,
+                symbolRaw: context.attributes.symbolRaw,
+                paletteID: context.attributes.paletteID,
+                headline: headline(context.state),
+                target: context.state.target,
+                showsTimer: ActivityCopy.showsTimer(
+                    phase: context.state.phase,
+                    hours: context.state.hours,
+                    minutes: context.state.minutes
+                ),
+                kind: .lock,
+                painted: false
+            )
             .activityBackgroundTint(EventPalette.named(context.attributes.paletteID).color.opacity(0.25))
         } dynamicIsland: { context in
             DynamicIsland {
@@ -56,9 +51,11 @@ struct CountdownLiveActivityWidget: Widget {
     }
 
     private func headline(_ state: CountdownActivityAttributes.ContentState) -> String {
-        if state.phase == .today || state.days == 0 {
-            return L10n.todayKicker
-        }
-        return String(state.days)
+        ActivityCopy.headline(
+            phase: state.phase,
+            days: state.days,
+            hours: state.hours,
+            minutes: state.minutes
+        )
     }
 }

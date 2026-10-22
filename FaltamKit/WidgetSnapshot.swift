@@ -91,6 +91,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
                     number: nil,
                     unit: "",
                     sentence: L10n.widgetEmpty,
+                    countLine: L10n.widgetEmpty,
                     showsToday: false,
                     progress: 0,
                     phase: .upcoming

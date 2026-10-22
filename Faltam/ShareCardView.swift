@@ -16,7 +16,7 @@ struct ShareCardView: View {
                 .font(.title.weight(.semibold))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white)
-            Text(model.presentation.sentence)
+            Text(model.presentation.countLine)
                 .font(.body)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.9))

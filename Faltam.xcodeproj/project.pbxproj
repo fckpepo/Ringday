@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		07262FAED59FF8861C0786F4 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCF3F318D0EA18DE321B3056 /* Models.swift */; };
 		0A85E560D27D851CB462FC1A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 505E48FB17D3307577335C5A /* Assets.xcassets */; };
+		0F2EAF1DA5563D3466625301 /* WidgetGalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C22F5D8489983283F8C195A /* WidgetGalleryView.swift */; };
 		1387C78074B8062B77DB78D7 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BE3233A1252159DCC50E69A9 /* Localizable.xcstrings */; };
 		15294D19B7D8F7273ED4AB6A /* EventDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89C2CB85C1B31832679AC3B5 /* EventDetailView.swift */; };
 		1E06D1E9E36CC39ED906EA8B /* EventEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41313DB814FC58B728E20B21 /* EventEditorView.swift */; };
@@ -21,7 +22,9 @@
 		40F42A06E0C0CB078B72A904 /* FaltamWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20825A2D1775152A112E5624 /* FaltamWatchApp.swift */; };
 		4FFA160C1AA4770D08403E62 /* FeatureGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E414FDE6B9A855E0FE293CB3 /* FeatureGateTests.swift */; };
 		58DE4C72A043C529800B832F /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 017276FC8A3EBE6BDC60D589 /* InfoPlist.xcstrings */; };
+		5AC8512626B04175069F0A43 /* WatchGalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43F116613DC4D97DA3F73450 /* WatchGalleryView.swift */; };
 		5D728B1C61EEFC9FDDFF32A3 /* FaltamWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = B37E18C94C9B51657C2761BC /* FaltamWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		6132F977885FD3AC38A8A7D1 /* ActivityFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CE372DD2E2DCC276CF18A2C /* ActivityFace.swift */; };
 		63CC913E535433ABA47E1B5A /* AppShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57FA622678902B1ABAB8B181 /* AppShortcuts.swift */; };
 		6D29ACFE22A6CE3E800FB8A3 /* CountdownIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FB94DE78E270B9F51D17F9C /* CountdownIntents.swift */; };
 		6F6583E946029101BBDFC431 /* ConfettiView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22026E7A904919D97C31F6AB /* ConfettiView.swift */; };
@@ -185,9 +188,11 @@
 		2B3C9F0B1AAC668554EAB250 /* CountdownLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownLibrary.swift; sourceTree = "<group>"; };
 		2C2ACC661A1BA8AB55455B80 /* WatchSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSync.swift; sourceTree = "<group>"; };
 		2C4187BC5DE80B4C6BAAE0B1 /* LiveCountdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveCountdown.swift; sourceTree = "<group>"; };
+		3CE372DD2E2DCC276CF18A2C /* ActivityFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityFace.swift; sourceTree = "<group>"; };
 		3F1F46AB1F095FE2D04333B1 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		41313DB814FC58B728E20B21 /* EventEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventEditorView.swift; sourceTree = "<group>"; };
 		43EA74662637E7417FB470E4 /* SyncModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncModels.swift; sourceTree = "<group>"; };
+		43F116613DC4D97DA3F73450 /* WatchGalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGalleryView.swift; sourceTree = "<group>"; };
 		453B3507AC67B4339BA136DE /* CHANGELOG.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CHANGELOG.md; sourceTree = "<group>"; };
 		4F54D48CD3881E7FED4C6066 /* Palette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Palette.swift; sourceTree = "<group>"; };
 		4F6B71B7A8AA08B217D9247B /* CountdownFace.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountdownFace.swift; sourceTree = "<group>"; };
@@ -197,6 +202,7 @@
 		57FA622678902B1ABAB8B181 /* AppShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppShortcuts.swift; sourceTree = "<group>"; };
 		65E21D4795C589A26EAF0D18 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		69AAD5D6A557F05273F21F5E /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		6C22F5D8489983283F8C195A /* WidgetGalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetGalleryView.swift; sourceTree = "<group>"; };
 		6F439A753AE74584EBE6238C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		7225F8FF5B10DFD1DEBDD92A /* Faltam.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Faltam.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		734E02BB7C14CE84806191C5 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
@@ -311,6 +317,7 @@
 				3F1F46AB1F095FE2D04333B1 /* RootView.swift */,
 				A275FAA92E626EFC20429EF7 /* SettingsView.swift */,
 				94ABE479B1B5A754E1EF33C3 /* ShareCardView.swift */,
+				6C22F5D8489983283F8C195A /* WidgetGalleryView.swift */,
 			);
 			path = Faltam;
 			sourceTree = "<group>";
@@ -319,6 +326,7 @@
 			isa = PBXGroup;
 			children = (
 				8DF31401CA32AE81F4B963E9 /* ActivityAttributes.swift */,
+				3CE372DD2E2DCC276CF18A2C /* ActivityFace.swift */,
 				B277D3FF67D81A73537CE35A /* AppGroup.swift */,
 				4F6B71B7A8AA08B217D9247B /* CountdownFace.swift */,
 				1FB94DE78E270B9F51D17F9C /* CountdownIntents.swift */,
@@ -366,6 +374,7 @@
 				6F439A753AE74584EBE6238C /* Assets.xcassets */,
 				20825A2D1775152A112E5624 /* FaltamWatchApp.swift */,
 				C9F40A03EC44D74260F1563E /* Info.plist */,
+				43F116613DC4D97DA3F73450 /* WatchGalleryView.swift */,
 				B8EA7E6FBDB5C540EE693AAF /* WatchRootView.swift */,
 				2C2ACC661A1BA8AB55455B80 /* WatchSync.swift */,
 			);
@@ -687,6 +696,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				40F42A06E0C0CB078B72A904 /* FaltamWatchApp.swift in Sources */,
+				5AC8512626B04175069F0A43 /* WatchGalleryView.swift in Sources */,
 				E6047C39700DB4ED9ECAEC97 /* WatchRootView.swift in Sources */,
 				BF6680C15E0FDE5DC1F5B388 /* WatchSync.swift in Sources */,
 			);
@@ -697,6 +707,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				EC145D58B829D918B2EEA5B3 /* ActivityAttributes.swift in Sources */,
+				6132F977885FD3AC38A8A7D1 /* ActivityFace.swift in Sources */,
 				7DACC19CCE6587C52952DDC2 /* AppGroup.swift in Sources */,
 				3A0974E4CA1843252B22BCF8 /* CountdownFace.swift in Sources */,
 				6D29ACFE22A6CE3E800FB8A3 /* CountdownIntents.swift in Sources */,
@@ -736,6 +747,7 @@
 				B1FF5BA6B916AD635965E1BF /* RootView.swift in Sources */,
 				B7FD697FCBF59864E580FD3B /* SettingsView.swift in Sources */,
 				7472DFCC6606E5B529B9751D /* ShareCardView.swift in Sources */,
+				0F2EAF1DA5563D3466625301 /* WidgetGalleryView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -899,7 +911,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.1.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1004,7 +1016,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.1.0;
+				MARKETING_VERSION = 0.1.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
