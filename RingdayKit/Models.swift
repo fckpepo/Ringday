@@ -176,7 +176,7 @@ public struct EventDraft: Equatable, Sendable {
         scheduledDate: Date = .now,
         hasTime: Bool = false,
         symbolRaw: String = "emoji:✨",
-        paletteID: String = "sunset",
+        paletteID: String = EventPalette.defaultID,
         recurrence: Recurrence = .none,
         milestones: [Int]? = nil,
         checklistTitles: [String] = [],

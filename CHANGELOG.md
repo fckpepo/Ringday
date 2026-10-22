@@ -2,6 +2,23 @@
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.1] - 2026-10-22
+
+### Alterado
+
+- No detalhe da contagem crescente, a data de início fica só na linha “Desde …”. Embaixo da barra de progresso aparece a data da próxima marca, ou quantos dias faltam para ela.
+- Os estilos Mínimo, Foto e Grande ficam diferentes no paywall, nos ajustes e na galeria: tipografia, fundo liso, foto ou cor chapada. A faixa do paywall inclui uma contagem crescente, como “12 dias sem fumar”.
+- As cores acompanham o ícone. O acento é o coral #B9463D no claro e #FF7366 no escuro. O coral do ícone, #FF6154, fica no desenho. O azul #1F73E6 é a segunda cor. Verde e teal saíram. As amostras antigas forest e aurora passam a navy e cyan. Testes conferem o contraste WCAG AA.
+
+### Corrigido
+
+- No Apple Watch, em Debug, `-screen watchgallery` mostra as complicações e `-screen detail` abre um evento. Com qualquer `-screen`, a tela de bloqueio fica de fora. Se o relógio estiver vazio, entram os dados de demonstração no idioma do sistema, inclusive em alemão. `-demoData` continua recriando esses eventos.
+- O card de compartilhamento não repete o texto e pinta o número de branco. Na contagem crescente, o título não se capitaliza sozinho, e a frase deixa minúscula a primeira letra quando ela só está em maiúscula de frase. O hero do detalhe mostra o ícone do evento. A linha do paywall fala em contagens regressivas e crescentes ilimitadas. O primeiro uso inclui a sugestão “sem fumar”. Os símbolos, o campo de emoji e o seletor Tipo ganham rótulo de acessibilidade, e a confirmação de apagar usa o identificador `event.delete.confirm`.
+
+### Adicionado
+
+- A suíte fica em 49 testes: ida e volta do modelo e migração, persistência, limite do plano grátis, cobertura da localização, marcas, contraste e abertura do Watch.
+
 ## [0.5.0] - 2026-10-22
 
 ### Alterado

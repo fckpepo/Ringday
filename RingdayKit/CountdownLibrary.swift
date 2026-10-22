@@ -332,7 +332,7 @@ public final class CountdownLibrary {
             date: start,
             hasTime: false,
             symbol: Self.demoCountUpSymbol,
-            palette: "forest",
+            palette: EventPalette.defaultID,
             recurrence: .none,
             createdAt: start,
             titles: [],

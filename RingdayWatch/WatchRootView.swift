@@ -6,23 +6,36 @@ struct WatchRootView: View {
     @Environment(EntitlementStore.self) private var entitlements
 
     var body: some View {
-        if LaunchFlags.screen == "watchgallery" {
-            NavigationStack {
+        NavigationStack {
+            switch WatchLaunch.route(
+                screen: LaunchFlags.screen,
+                hasAccess: entitlements.hasAccess,
+                didCheck: entitlements.didCheck
+            ) {
+            case .gallery:
                 WatchGalleryView()
-            }
-        } else {
-            NavigationStack {
-                Group {
-                    if !entitlements.didCheck && !entitlements.forceUnlocked {
-                        ProgressView()
-                    } else if entitlements.hasAccess {
-                        list
-                    } else {
-                        locked
-                    }
+            case .detail:
+                if let id = screenshotEventID {
+                    WatchDetail(eventID: id)
+                } else {
+                    list
                 }
+            case .list:
+                list
+            case .locked:
+                locked
+            case .checking:
+                ProgressView()
             }
         }
+    }
+
+    private var screenshotEventID: UUID? {
+        let events = library.sortedEvents()
+        let preferred = events.first { $0.kind == .countUp }
+            ?? events.first { library.reading(for: $0).phase != .past }
+            ?? events.first
+        return preferred?.id
     }
 
     private var locked: some View {

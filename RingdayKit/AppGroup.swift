@@ -42,7 +42,8 @@ public enum LaunchFlags {
     }
 
     /// Screenshot routing: list, detail, editor, paywall, addSecond, settings, onboarding, checklist, share, widgets.
-    /// `paywall` and `addSecond` open the paywall for a second free item. The Watch app also accepts `watchgallery`.
+    /// `paywall` and `addSecond` open the paywall for a second free item.
+    /// The Watch app accepts `watchgallery` and `detail`, and any other screen opens the event list.
     public static var screen: String? {
         #if DEBUG
         value(after: "-screen")
@@ -77,5 +78,48 @@ public enum LaunchFlags {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: name), index + 1 < arguments.count else { return nil }
         return arguments[index + 1]
+    }
+}
+
+public enum WatchLaunchRoute: Equatable, Sendable {
+    case gallery
+    case detail
+    case list
+    case locked
+    case checking
+}
+
+public enum WatchLaunch {
+    /// Drops a bare `-screen` with no name. Screenshot routing treats that as a normal launch.
+    public static func screen(_ raw: String?) -> String? {
+        guard let raw, !raw.isEmpty else { return nil }
+        return raw
+    }
+
+    /// `watchgallery` and `widgets` show complications. `detail` opens an event.
+    /// Any other screenshot screen shows the list, including while the watch is locked.
+    public static func route(screen raw: String?, hasAccess: Bool, didCheck: Bool) -> WatchLaunchRoute {
+        if let screen = screen(raw) {
+            switch screen {
+            case "watchgallery", "widgets":
+                return .gallery
+            case "detail":
+                return .detail
+            default:
+                return .list
+            }
+        }
+        if !didCheck && !hasAccess {
+            return .checking
+        }
+        return hasAccess ? .list : .locked
+    }
+
+    /// An empty watch store still needs localized demo events when a screenshot screen is set.
+    /// Explicit `-demoData` and `-demoCountUpOnly` seed on their own.
+    public static func needsDemoSeed(screen raw: String?, eventCount: Int, demoData: Bool, demoCountUpOnly: Bool) -> Bool {
+        if demoData || demoCountUpOnly { return false }
+        guard screen(raw) != nil else { return false }
+        return eventCount == 0
     }
 }

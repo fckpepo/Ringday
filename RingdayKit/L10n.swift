@@ -23,6 +23,42 @@ public enum L10n {
     public static var includeTime: String { t("editor.time.include", "Incluir horário") }
     public static var symbol: String { t("editor.symbol", "Ícone") }
     public static var emoji: String { t("editor.emoji", "Emoji") }
+
+    public static func symbolName(_ name: String) -> String {
+        switch name {
+        case "airplane": t("symbol.airplane", "Avião")
+        case "gift.fill": t("symbol.gift.fill", "Presente")
+        case "birthday.cake.fill": t("symbol.birthday.cake.fill", "Bolo")
+        case "star.fill": t("symbol.star.fill", "Estrela")
+        case "heart.fill": t("symbol.heart.fill", "Coração")
+        case "house.fill": t("symbol.house.fill", "Casa")
+        case "car.fill": t("symbol.car.fill", "Carro")
+        case "tram.fill": t("symbol.tram.fill", "Bonde")
+        case "sailboat.fill": t("symbol.sailboat.fill", "Veleiro")
+        case "figure.run": t("symbol.figure.run", "Corrida")
+        case "book.fill": t("symbol.book.fill", "Livro")
+        case "graduationcap.fill": t("symbol.graduationcap.fill", "Formatura")
+        case "briefcase.fill": t("symbol.briefcase.fill", "Trabalho")
+        case "stethoscope": t("symbol.stethoscope", "Saúde")
+        case "leaf.fill": t("symbol.leaf.fill", "Folha")
+        case "sun.max.fill": t("symbol.sun.max.fill", "Sol")
+        case "moon.stars.fill": t("symbol.moon.stars.fill", "Noite")
+        case "camera.fill": t("symbol.camera.fill", "Câmera")
+        case "music.note": t("symbol.music.note", "Música")
+        case "fork.knife": t("symbol.fork.knife", "Refeição")
+        case "cup.and.saucer.fill": t("symbol.cup.and.saucer.fill", "Café")
+        case "gamecontroller.fill": t("symbol.gamecontroller.fill", "Jogo")
+        case "ticket.fill": t("symbol.ticket.fill", "Ingresso")
+        case "mappin.and.ellipse": t("symbol.mappin.and.ellipse", "Lugar")
+        case "calendar": t("symbol.calendar", "Calendário")
+        case "bell.fill": t("symbol.bell.fill", "Lembrete")
+        case "sparkles": t("symbol.sparkles", "Brilho")
+        case "pawprint.fill": t("symbol.pawprint.fill", "Animal")
+        case "globe": t("symbol.globe", "Mundo")
+        case "flag.fill": t("symbol.flag.fill", "Bandeira")
+        default: name
+        }
+    }
     public static var color: String { t("editor.color", "Cor") }
     public static var newEvent: String { t("editor.title.new", "Nova contagem") }
     public static var editEvent: String { t("editor.title.edit", "Editar") }
@@ -51,6 +87,7 @@ public enum L10n {
     public static var suggestionChristmas: String { t("suggestion.christmas", "Natal") }
     public static var suggestionBirthday: String { t("suggestion.birthday", "Aniversário") }
     public static var suggestionNewYear: String { t("suggestion.newyear", "Fim do ano") }
+    public static var suggestionCountUp: String { t("suggestion.countup", "sem fumar") }
     public static var createBlank: String { t("onboarding.custom", "Criar do zero") }
     public static var listEmptyTitle: String { t("list.empty.title", "Nada no calendário ainda") }
     public static var listEmptyBody: String { t("list.empty.body", "Crie a primeira contagem.") }
@@ -102,7 +139,7 @@ public enum L10n {
     public static var restoreFailed: String { t("pay.restoreFailed", "Não foi possível restaurar as compras.") }
     public static var entitlementOn: String { t("pay.on", "Desbloqueado") }
     public static var entitlementOff: String { t("pay.off", "Bloqueado") }
-    public static var pitchEvents: String { t("pay.pitch.events", "Contagens ativas sem limite.") }
+    public static var pitchEvents: String { t("pay.pitch.events", "Contagens regressivas e crescentes sem limite.") }
     public static var pitchWatch: String { t("pay.pitch.watch", "App e complicações no Apple Watch.") }
     public static var pitchWidgets: String { t("pay.pitch.widgets", "Estilos de widget Mínimo, Foto e Grande.") }
     public static var pitchUpcoming: String { t("pay.pitch.upcoming", "Widget Próximas com as 3 próximas contagens.") }
@@ -173,13 +210,14 @@ public enum L10n {
     public static var unitDays: String { t("unit.days.short", "Dias") }
     public static var unitWeeks: String { t("unit.weeks.short", "Semanas") }
     public static var unitHours: String { t("unit.hours.short", "Horas") }
-    public static var paletteAurora: String { t("palette.aurora", "Aurora") }
+    public static var paletteCoral: String { t("palette.coral", "Coral") }
     public static var paletteSunset: String { t("palette.sunset", "Pôr do sol") }
     public static var paletteLagoon: String { t("palette.lagoon", "Lagoa") }
     public static var paletteBloom: String { t("palette.bloom", "Flor") }
-    public static var paletteForest: String { t("palette.forest", "Floresta") }
+    public static var paletteCyan: String { t("palette.cyan", "Ciano") }
     public static var paletteAmber: String { t("palette.amber", "Âmbar") }
     public static var paletteViolet: String { t("palette.violet", "Violeta") }
+    public static var paletteNavy: String { t("palette.navy", "Marinho") }
     public static var paletteInk: String { t("palette.ink", "Tinta") }
 
     public static var missingEventDialog: LocalizedStringResource {
@@ -187,14 +225,15 @@ public enum L10n {
     }
 
     public static func paletteName(_ id: String) -> String {
-        switch id {
-        case "aurora": paletteAurora
+        switch EventPalette.canonicalID(id) {
+        case "coral": paletteCoral
         case "sunset": paletteSunset
         case "lagoon": paletteLagoon
         case "bloom": paletteBloom
-        case "forest": paletteForest
+        case "cyan": paletteCyan
         case "amber": paletteAmber
         case "violet": paletteViolet
+        case "navy": paletteNavy
         case "ink": paletteInk
         default: id
         }
@@ -254,12 +293,21 @@ public enum L10n {
         return stripped.isEmpty ? full : stripped
     }
 
+    /// Sentence-case titles read better inside "7 days smoke-free". Acronyms stay capped.
+    public static func phraseTitle(_ name: String) -> String {
+        guard let first = name.first else { return name }
+        let second = name.dropFirst().first
+        guard first.isUppercase, second?.isUppercase != true else { return name }
+        return first.lowercased() + name.dropFirst()
+    }
+
     public static func countUpPhrase(_ count: Int, name: String, locale: Locale = .current) -> String {
-        String(localized: "countup.phrase \(count) \(name)", bundle: bundle(for: locale), locale: locale)
+        let title = phraseTitle(name)
+        return String(localized: "countup.phrase \(count) \(title)", bundle: bundle(for: locale), locale: locale)
     }
 
     public static func countUpPhraseToday(_ name: String, locale: Locale = .current) -> String {
-        String(format: t("countup.phrase.today", "Hoje %@", locale: locale), locale: locale, name)
+        String(format: t("countup.phrase.today", "Hoje %@", locale: locale), locale: locale, phraseTitle(name))
     }
 
     /// Secondary line under a count-up phrase, such as "Desde 10 de out. de 2026".
@@ -273,15 +321,18 @@ public enum L10n {
     }
 
     public static func countUpYearPhrase(_ count: Int, name: String, locale: Locale = .current) -> String {
-        String(localized: "countup.year.phrase \(count) \(name)", bundle: bundle(for: locale), locale: locale)
+        let title = phraseTitle(name)
+        return String(localized: "countup.year.phrase \(count) \(title)", bundle: bundle(for: locale), locale: locale)
     }
 
     public static func countUpNotification(_ count: Int, name: String, locale: Locale = .current) -> String {
-        String(localized: "countup.notif.phrase \(count) \(name)", bundle: bundle(for: locale), locale: locale)
+        let title = phraseTitle(name)
+        return String(localized: "countup.notif.phrase \(count) \(title)", bundle: bundle(for: locale), locale: locale)
     }
 
     public static func countUpYearNotification(_ count: Int, name: String, locale: Locale = .current) -> String {
-        String(localized: "countup.notif.year \(count) \(name)", bundle: bundle(for: locale), locale: locale)
+        let title = phraseTitle(name)
+        return String(localized: "countup.notif.year \(count) \(title)", bundle: bundle(for: locale), locale: locale)
     }
 
     public static func countUpNext(_ mark: String, locale: Locale = .current) -> String {

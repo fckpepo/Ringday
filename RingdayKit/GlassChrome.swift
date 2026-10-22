@@ -23,11 +23,13 @@ extension View {
         if #available(iOS 26.0, watchOS 26.0, *) {
             if prominent {
                 self.buttonStyle(.glassProminent)
+                    .tint(Brand.coralFill.color)
             } else {
                 self.buttonStyle(.glass)
             }
         } else if prominent {
             self.buttonStyle(.borderedProminent)
+                .tint(Brand.coralFill.color)
         } else {
             self.buttonStyle(.bordered)
         }

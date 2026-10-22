@@ -10,27 +10,22 @@ struct ShareCardView: View {
         let palette = EventPalette.named(model.paletteID)
         VStack(spacing: 16) {
             Spacer(minLength: 0)
-            CountdownFace(model: model, family: .hero)
-                .foregroundStyle(.white)
+            CountdownFace(model: model, family: .hero, prefersLightText: true)
             Text(model.name)
                 .font(.title.weight(.semibold))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white)
-            Text(model.presentation.kind == .countUp ? model.presentation.phrase : model.presentation.countLine)
-                .font(.body)
-                .multilineTextAlignment(.center)
-                .foregroundStyle(.white.opacity(0.9))
             if model.presentation.kind == .countUp, !model.presentation.sinceLine.isEmpty {
                 Text(model.presentation.sinceLine)
                     .font(.callout)
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.white)
             }
             Spacer(minLength: 0)
             if showsWatermark {
                 Text(L10n.watermark)
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.white)
             }
         }
         .padding(28)

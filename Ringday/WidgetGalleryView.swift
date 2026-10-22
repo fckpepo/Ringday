@@ -47,19 +47,16 @@ struct WidgetGalleryView: View {
     }
 
     private func widget(model: CountdownFaceModel, family: CountdownFaceFamily, width: CGFloat, height: CGFloat, standby: Bool) -> some View {
-        CountdownFace(model: model, family: family, vibrant: standby, photo: nil)
-            .padding(family == .inline ? 4 : 8)
-            .frame(width: width, height: height)
-            .background {
-                if standby {
-                    Color.black
-                } else {
-                    CountdownWidgetBackdrop(model: model, vibrant: false)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: family == .inline ? 8 : 22, style: .continuous))
-            .environment(\.colorScheme, standby ? .dark : .light)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        let photo = model.style == .photo ? WidgetStylePreview.previewPhoto : nil
+        return WidgetStylePreview.tile(
+            model: model,
+            family: family,
+            photo: photo,
+            standby: standby,
+            cornerRadius: family == .inline ? 8 : 22
+        )
+        .frame(width: width, height: height)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var upcomingSection: some View {

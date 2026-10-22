@@ -42,18 +42,7 @@ struct SettingsView: View {
 
             Section {
                 ForEach(WidgetStyle.allCases) { style in
-                    choiceRow(
-                        title: L10n.styleName(style),
-                        locked: !style.isFree && !entitlements.hasAccess,
-                        selected: library.widgetStyle == style,
-                        identifier: "widget.style.\(style.rawValue)"
-                    ) {
-                        if style.isFree || entitlements.hasAccess {
-                            library.setWidgetStyle(style)
-                        } else {
-                            paywall = .style
-                        }
-                    }
+                    styleRow(style)
                 }
             } header: {
                 Text(L10n.widgetSection)
@@ -124,6 +113,54 @@ struct SettingsView: View {
         }
         .navigationTitle(L10n.tabSettings)
         .ringdayScrollToolbar()
+    }
+
+    private func styleRow(_ style: WidgetStyle) -> some View {
+        let locked = !style.isFree && !entitlements.hasAccess
+        let selected = library.widgetStyle == style
+        let title = L10n.styleName(style)
+        return Button {
+            if style.isFree || entitlements.hasAccess {
+                library.setWidgetStyle(style)
+            } else {
+                paywall = .style
+            }
+        } label: {
+            HStack(spacing: 12) {
+                styleThumbnail(style)
+                Text(title)
+                Spacer(minLength: 8)
+                if locked {
+                    Image(systemName: "lock.fill")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                } else if selected {
+                    Image(systemName: "checkmark")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.accentColor)
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("widget.style.\(style.rawValue)")
+        .accessibilityLabel(title)
+        .accessibilityValue(locked ? L10n.locked : "")
+    }
+
+    private func styleThumbnail(_ style: WidgetStyle) -> some View {
+        let model = WidgetStylePreview.model(for: style)
+        return WidgetStylePreview.tile(
+            model: model,
+            family: .small,
+            photo: WidgetStylePreview.photo(for: model),
+            cornerRadius: 10
+        )
+        .frame(width: 52, height: 52)
+        .accessibilityHidden(true)
     }
 
     private func choiceRow(title: String, locked: Bool, selected: Bool, identifier: String, action: @escaping () -> Void) -> some View {

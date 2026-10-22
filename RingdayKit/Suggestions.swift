@@ -5,6 +5,7 @@ public struct EventSuggestion: Identifiable, Equatable, Sendable {
     public var symbolRaw: String
     public var paletteID: String
     public var schedule: Schedule
+    public var kind: EventKind = .countdown
 
     public enum Schedule: Equatable, Sendable {
         case days(Int)
@@ -14,9 +15,10 @@ public struct EventSuggestion: Identifiable, Equatable, Sendable {
 
     public static let all: [EventSuggestion] = [
         EventSuggestion(id: "trip", symbolRaw: "emoji:✈️", paletteID: "lagoon", schedule: .days(30)),
-        EventSuggestion(id: "christmas", symbolRaw: "emoji:🎄", paletteID: "forest", schedule: .annual(month: 12, day: 25)),
+        EventSuggestion(id: "christmas", symbolRaw: "emoji:🎄", paletteID: EventPalette.defaultID, schedule: .annual(month: 12, day: 25)),
         EventSuggestion(id: "birthday", symbolRaw: "emoji:🎂", paletteID: "bloom", schedule: .months(1)),
-        EventSuggestion(id: "newyear", symbolRaw: "emoji:🎆", paletteID: "violet", schedule: .annual(month: 12, day: 31))
+        EventSuggestion(id: "newyear", symbolRaw: "emoji:🎆", paletteID: "violet", schedule: .annual(month: 12, day: 31)),
+        EventSuggestion(id: "smokefree", symbolRaw: "emoji:🚭", paletteID: EventPalette.defaultID, schedule: .days(0), kind: .countUp)
     ]
 
     public var title: String {
@@ -25,6 +27,7 @@ public struct EventSuggestion: Identifiable, Equatable, Sendable {
         case "christmas": L10n.suggestionChristmas
         case "birthday": L10n.suggestionBirthday
         case "newyear": L10n.suggestionNewYear
+        case "smokefree": L10n.suggestionCountUp
         default: id
         }
     }
@@ -62,7 +65,8 @@ public struct EventSuggestion: Identifiable, Equatable, Sendable {
             hasTime: false,
             symbolRaw: symbolRaw,
             paletteID: paletteID,
-            recurrence: recurrence
+            recurrence: kind == .countUp ? .none : recurrence,
+            kind: kind
         )
     }
 }

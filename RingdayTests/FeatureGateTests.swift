@@ -29,6 +29,10 @@ final class FeatureGateTests: XCTestCase {
         XCTAssertEqual(FeatureGate.milestones(custom: [3, 1, 0], isUnlocked: false), FeatureGate.defaultMilestones)
         XCTAssertEqual(FeatureGate.milestones(custom: [3, 1, 0, 3], isUnlocked: true), [3, 1, 0])
         XCTAssertEqual(FeatureGate.milestones(custom: nil, isUnlocked: true), FeatureGate.defaultMilestones)
+        XCTAssertEqual(FeatureGate.countUpMarks(custom: [10, 0, 10], isUnlocked: false), FeatureGate.countUpMilestones)
+        XCTAssertEqual(FeatureGate.countUpMarks(custom: [10, 0, 10], isUnlocked: true), [10])
+        XCTAssertEqual(FeatureGate.countUpMarks(custom: [], isUnlocked: true), FeatureGate.countUpMilestones)
+        XCTAssertEqual(FeatureGate.countUpMarks(custom: nil, isUnlocked: true), FeatureGate.countUpMilestones)
         XCTAssertTrue(FeatureGate.showsWatermark(isUnlocked: false))
         XCTAssertFalse(FeatureGate.showsWatermark(isUnlocked: true))
         XCTAssertTrue(WidgetStyle.ring.isFree)
@@ -214,7 +218,11 @@ final class FeatureGateTests: XCTestCase {
         let library = CountdownLibrary(container: try SharedDatabase.makeContainer(inMemory: true), usingMemoryStore: true)
         let past = EventDraft(name: "Réveillon", scheduledDate: Date().addingTimeInterval(-20 * 86_400))
         assertSaved(library.create(past))
+        let older = EventDraft(name: "Ano novo", scheduledDate: Date().addingTimeInterval(-400 * 86_400))
+        assertSaved(library.create(older))
+        XCTAssertEqual(library.events.count, 2)
         XCTAssertEqual(library.activeCount(), 0)
+        XCTAssertTrue(library.canCreate())
         XCTAssertEqual(library.events.first?.kind, .countdown)
 
         let streak = EventDraft(name: "sem fumar", scheduledDate: Date().addingTimeInterval(-86_400), kind: .countUp)
@@ -268,6 +276,49 @@ final class FeatureGateTests: XCTestCase {
             library.create(EventDraft(name: "Outra", scheduledDate: .now)),
             .needsUnlock
         )
+    }
+
+    func testCountUpSampleIsTwelveDays() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 10, day: 22, hour: 15))!
+        let model = CountdownFaceModel.countUpSample(locale: Locale(identifier: "pt-BR"), now: now, calendar: calendar)
+        XCTAssertEqual(model.presentation.kind, .countUp)
+        XCTAssertEqual(model.presentation.number, 12)
+        XCTAssertEqual(model.name, "sem fumar")
+        XCTAssertEqual(model.presentation.phrase, "12 dias sem fumar")
+        XCTAssertTrue(model.presentation.sinceLine.hasPrefix("Desde "))
+        XCTAssertEqual(model.style, .bold)
+        XCTAssertEqual(model.paletteID, EventPalette.defaultID)
+    }
+
+    func testCountUpPhraseLowercasesSentenceCaseOnly() {
+        XCTAssertEqual(L10n.phraseTitle("Smoke-free"), "smoke-free")
+        XCTAssertEqual(L10n.phraseTitle("sem fumar"), "sem fumar")
+        XCTAssertEqual(L10n.phraseTitle("NASA"), "NASA")
+        XCTAssertEqual(L10n.phraseTitle("iPhone"), "iPhone")
+        XCTAssertEqual(L10n.phraseTitle("A"), "a")
+        let english = Locale(identifier: "en")
+        XCTAssertEqual(L10n.countUpPhrase(7, name: "Smoke-free", locale: english), "7 days smoke-free")
+        XCTAssertEqual(L10n.countUpPhrase(1, name: "NASA", locale: english), "1 day NASA")
+    }
+
+    func testSmokeFreeSuggestionStartsTodayAsCountUp() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 10, day: 22, hour: 18))!
+        guard let suggestion = EventSuggestion.all.first(where: { $0.id == "smokefree" }) else {
+            XCTFail("Missing smoke-free suggestion")
+            return
+        }
+        XCTAssertEqual(suggestion.kind, .countUp)
+        let draft = suggestion.draft(now: now, calendar: calendar)
+        XCTAssertEqual(draft.kind, .countUp)
+        XCTAssertEqual(draft.recurrence, .none)
+        XCTAssertFalse(draft.hasTime)
+        XCTAssertEqual(draft.scheduledDate, calendar.startOfDay(for: now))
+        XCTAssertEqual(draft.symbolRaw, "emoji:🚭")
+        XCTAssertEqual(draft.paletteID, EventPalette.defaultID)
     }
 
     private func assertCountUpSinceDate(on year: Int, _ month: Int, _ day: Int) {

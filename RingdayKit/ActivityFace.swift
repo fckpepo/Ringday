@@ -139,6 +139,7 @@ public struct CountdownActivityPreview: View {
 #endif
 
 public struct CountdownWidgetBackdrop: View {
+    @Environment(\.colorScheme) private var colorScheme
     public var model: CountdownFaceModel
     public var vibrant: Bool
     public var photo: Image?
@@ -150,14 +151,30 @@ public struct CountdownWidgetBackdrop: View {
     }
 
     public var body: some View {
-        if vibrant {
-            Color.clear
-        } else if model.style == .photo, let photo {
-            photo.resizable().scaledToFill()
-        } else if model.isEmpty {
+        if vibrant || model.isEmpty {
             Color.clear
         } else {
-            EventPalette.named(model.paletteID).gradient
+            switch model.style {
+            case .photo:
+                ZStack {
+                    if let photo {
+                        photo.resizable().scaledToFill()
+                    } else {
+                        Color.black
+                    }
+                    LinearGradient(
+                        colors: [.black.opacity(0.05), .black.opacity(0.5)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                }
+            case .minimal:
+                colorScheme == .dark ? Color.black : Color.white
+            case .bold:
+                EventPalette.named(model.paletteID).color
+            case .classic, .ring:
+                EventPalette.named(model.paletteID).gradient
+            }
         }
     }
 }

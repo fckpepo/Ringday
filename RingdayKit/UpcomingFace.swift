@@ -42,7 +42,6 @@ public struct UpcomingFace: View {
                                     .lineLimit(1)
                                 Text(row.presentation.countLine)
                                     .font(.caption)
-                                    .opacity(0.85)
                                     .lineLimit(1)
                             }
                             Spacer(minLength: 0)

@@ -90,6 +90,10 @@
       </MacroExpansion>
       <CommandLineArguments>
          <CommandLineArgument
+            argument = "-demoCountUpOnly"
+            isEnabled = "NO">
+         </CommandLineArgument>
+         <CommandLineArgument
             argument = "-demoData"
             isEnabled = "NO">
          </CommandLineArgument>

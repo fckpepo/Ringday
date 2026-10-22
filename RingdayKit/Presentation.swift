@@ -160,7 +160,7 @@ public struct CountdownFaceModel: Equatable, Sendable {
         return CountdownFaceModel(
             name: L10n.suggestionChristmas,
             symbolRaw: "emoji:🎄",
-            paletteID: "forest",
+            paletteID: EventPalette.defaultID,
             presentation: CountdownPresentationBuilder.make(reading: reading, unit: .days, name: L10n.suggestionChristmas, locale: locale),
             photoRelativePath: nil,
             checklistDone: 1,
@@ -169,6 +169,31 @@ public struct CountdownFaceModel: Equatable, Sendable {
             theme: .system,
             isEmpty: false,
             isUnlocked: false
+        )
+    }
+
+    /// Twelve days into the seeded count-up, for style previews such as the paywall.
+    public static func countUpSample(
+        daysAgo: Int = 12,
+        locale: Locale = .current,
+        now: Date = .now,
+        calendar: Calendar = .current
+    ) -> CountdownFaceModel {
+        let start = calendar.date(byAdding: .day, value: -daysAgo, to: calendar.startOfDay(for: now)) ?? now
+        let reading = CountdownMath.countUpReading(start: start, now: now, calendar: calendar)
+        let name = L10n.t("demo.countup", "sem fumar", locale: locale)
+        return CountdownFaceModel(
+            name: name,
+            symbolRaw: "emoji:🚭",
+            paletteID: EventPalette.defaultID,
+            presentation: CountdownPresentationBuilder.make(reading: reading, unit: .days, name: name, locale: locale),
+            photoRelativePath: nil,
+            checklistDone: 0,
+            checklistTotal: 0,
+            style: .bold,
+            theme: .system,
+            isEmpty: false,
+            isUnlocked: true
         )
     }
 }

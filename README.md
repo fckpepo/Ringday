@@ -88,7 +88,7 @@ xcodebuild -project Ringday.xcodeproj -scheme Ringday \
   CODE_SIGNING_ALLOWED=NO test
 ```
 
-No scheme, os argumentos `-demoData`, `-demoCountUpOnly`, `-unlocked`, `-skipOnboarding` e `-onboarding` vêm desligados. Eles só valem em Debug.
+No scheme, os argumentos `-demoData`, `-demoCountUpOnly`, `-unlocked`, `-skipOnboarding` e `-onboarding` vêm desligados. Eles só valem em Debug. O scheme do Watch inclui `-demoData` e `-demoCountUpOnly`.
 
 - `-demoData` recria as seis contagens no idioma do app, mesmo que já exista algo salvo: formatura em 72 dias, consulta nas próximas 6 horas, próxima viagem com lista de preparo (o anel começa perto de 60% da espera), aniversário da Ana em 29 de fevereiro (perto de 65% do ciclo atual), Réveillon passado e a contagem crescente “sem fumar”, iniciada há 12 dias.
 - `-demoCountUpOnly` apaga o que estiver salvo e deixa só essa contagem crescente, no plano grátis, com a vaga única ocupada.
@@ -97,7 +97,7 @@ No scheme, os argumentos `-demoData`, `-demoCountUpOnly`, `-unlocked`, `-skipOnb
 - `-onboarding` força o primeiro uso.
 - `-tab 0` abre Contagens e `-tab 1` abre Ajustes.
 - `-editorKind countUp` (ou `countdown`) abre um evento novo já nesse modo. Use com `-screen editor`.
-- `-screen` aceita `list`, `detail`, `editor`, `paywall`, `addSecond`, `settings`, `onboarding`, `checklist`, `share` ou `widgets`. `detail` abre a contagem crescente quando ela existe. `paywall` e `addSecond` abrem o paywall do segundo item grátis, com o texto do limite de 1. `share` abre o detalhe já na folha de compartilhar. `widgets` mostra a galeria dos widgets, da Live Activity e da Dynamic Island com os eventos de demonstração. No app do Watch, `-screen watchgallery` mostra as complicações.
+- `-screen` aceita `list`, `detail`, `editor`, `paywall`, `addSecond`, `settings`, `onboarding`, `checklist`, `share` ou `widgets`. `detail` abre a contagem crescente quando ela existe. `paywall` e `addSecond` abrem o paywall do segundo item grátis, com o texto do limite de 1. `share` abre o detalhe já na folha de compartilhar. `widgets` mostra a galeria dos widgets, da Live Activity e da Dynamic Island com os eventos de demonstração. No app do Watch, `-demoData` recria as contagens no idioma do relógio. `-screen watchgallery` mostra as complicações e `-screen detail` abre um evento. Qualquer `-screen` pula a tela de bloqueio; se não houver eventos, os dados de demonstração entram sozinhos. Isso vale para alemão (`-AppleLanguages "(de)"`) e para os outros idiomas do app.
 
 A configuração StoreKit `Ringday.storekit` está ligada aos schemes Ringday e RingdayWatch. O produto não consumível é `io.mietto.ringday.pro`.
 

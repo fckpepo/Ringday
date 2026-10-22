@@ -20,7 +20,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.5.0"
+    MARKETING_VERSION: "0.5.1"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
@@ -187,6 +187,7 @@ targets:
         CODE_SIGN_ENTITLEMENTS: RingdayWidgets/RingdayWidgets.entitlements
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         INFOPLIST_KEY_CFBundleDisplayName: Ringday
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
@@ -218,6 +219,7 @@ targets:
         CODE_SIGN_ENTITLEMENTS: RingdayWatchWidgets/RingdayWatchWidgets.entitlements
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         WATCHOS_DEPLOYMENT_TARGET: "11.0"
         INFOPLIST_KEY_CFBundleDisplayName: Ringday
         INFOPLIST_KEY_WKAppBundleIdentifier: io.mietto.ringday.watchkitapp
@@ -250,6 +252,13 @@ targets:
         CODE_SIGN_ENTITLEMENTS: RingdayTests/RingdayTests.entitlements
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Ringday.app/Ringday"
         BUNDLE_LOADER: "$(TEST_HOST)"
+    postBuildScripts:
+      - name: Copy L10n source
+        basedOnDependencyAnalysis: false
+        script: |
+          dest="${TARGET_BUILD_DIR}/${FULL_PRODUCT_NAME}"
+          mkdir -p "${dest}"
+          cp "${SRCROOT}/RingdayKit/L10n.swift" "${dest}/L10n.swift"
 
 schemes:
   Ringday:
@@ -266,6 +275,7 @@ schemes:
       storeKitConfiguration: Ringday.storekit
       commandLineArguments:
         "-demoData": false
+        "-demoCountUpOnly": false
         "-unlocked": false
         "-skipOnboarding": false
         "-onboarding": false
@@ -284,6 +294,7 @@ schemes:
       storeKitConfiguration: Ringday.storekit
       commandLineArguments:
         "-demoData": false
+        "-demoCountUpOnly": false
         "-unlocked": false
         "-skipOnboarding": false
         "-onboarding": false

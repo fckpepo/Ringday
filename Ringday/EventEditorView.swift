@@ -27,7 +27,7 @@ struct EventEditorView: View {
     @State private var includeTime = false
     @State private var symbolRaw = "emoji:✨"
     @State private var emoji = "✨"
-    @State private var paletteID = "sunset"
+    @State private var paletteID = EventPalette.defaultID
     @State private var recurrence: Recurrence = .none
     @State private var milestones: [Int] = []
     @State private var milestoneDraft = ""
@@ -47,8 +47,10 @@ struct EventEditorView: View {
                     }
                 }
                 .pickerStyle(.segmented)
+                .accessibilityLabel(L10n.kindLabel)
                 .accessibilityIdentifier("event.kind")
                 TextField(kind == .countUp ? L10n.countUpNamePlaceholder() : L10n.namePlaceholder, text: $name)
+                    .textInputAutocapitalization(kind == .countUp ? .never : .sentences)
                     .accessibilityIdentifier("event.name")
                 if kind == .countUp {
                     DatePicker(L10n.startDate, selection: countUpDate, in: ...Date.now, displayedComponents: .date)
@@ -63,6 +65,7 @@ struct EventEditorView: View {
 
             Section(L10n.symbol) {
                 TextField(L10n.emoji, text: $emoji)
+                    .accessibilityLabel(L10n.emoji)
                     .accessibilityIdentifier("event.emoji")
                     .onChange(of: emoji) { _, value in
                         let trimmed = String(value.prefix(8))
@@ -88,7 +91,7 @@ struct EventEditorView: View {
                                 .frame(width: 36, height: 36)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(item)
+                        .accessibilityLabel(L10n.symbolName(item))
                         .accessibilityIdentifier("event.symbol.\(item)")
                     }
                 }
@@ -263,6 +266,7 @@ struct EventEditorView: View {
                 if let eventID { library.delete(id: eventID) }
                 dismiss()
             }
+            .accessibilityIdentifier("event.delete.confirm")
         }
     }
 
@@ -293,7 +297,7 @@ struct EventEditorView: View {
         includeTime = event.hasTime && event.kind == .countdown
         symbolRaw = event.symbolRaw
         if case .emoji(let value) = event.symbol { emoji = value }
-        paletteID = event.paletteID
+        paletteID = EventPalette.canonicalID(event.paletteID)
         recurrence = event.recurrence
         milestones = event.milestoneList ?? []
         checklist = event.checklistSorted.map(\.title)

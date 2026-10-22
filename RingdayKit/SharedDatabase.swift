@@ -49,6 +49,19 @@ public final class SharedDatabase {
         return try ModelContainer(for: schema, configurations: configuration)
     }
 
+    /// File-backed store for tests. The name is tied to the path so it does not attach to the app-group store.
+    public static func makeContainer(at url: URL) throws -> ModelContainer {
+        let schema = Schema([CountdownEvent.self, ChecklistItem.self, AppSettings.self])
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let configuration = ModelConfiguration(
+            "RingdayFile\(url.path.hashValue)",
+            schema: schema,
+            url: url,
+            cloudKitDatabase: .none
+        )
+        return try ModelContainer(for: schema, configurations: configuration)
+    }
+
     private static func fallbackContainer() -> ModelContainer {
         let schema = Schema([CountdownEvent.self, ChecklistItem.self, AppSettings.self])
         let configuration = ModelConfiguration(

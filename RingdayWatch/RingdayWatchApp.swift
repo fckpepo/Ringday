@@ -11,10 +11,15 @@ struct RingdayWatchApp: App {
         let database = SharedDatabase.shared
         let library = database.library
         let entitlements = EntitlementStore()
-        entitlements.forceUnlocked = LaunchFlags.unlocked
+        entitlements.forceUnlocked = LaunchFlags.unlocked || WatchLaunch.screen(LaunchFlags.screen) != nil
         if LaunchFlags.demoCountUpOnly {
             library.seedCountUpOnly()
-        } else if LaunchFlags.demoData {
+        } else if LaunchFlags.demoData || WatchLaunch.needsDemoSeed(
+            screen: LaunchFlags.screen,
+            eventCount: library.events.count,
+            demoData: LaunchFlags.demoData,
+            demoCountUpOnly: LaunchFlags.demoCountUpOnly
+        ) {
             library.seedDemoIfEmpty()
             library.localizeDemoNames()
         }

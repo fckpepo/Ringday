@@ -56,7 +56,7 @@ struct WatchCountdownView: View {
         content
             .containerBackground(for: .widget) {
                 if renderingMode == .fullColor && entry.isUnlocked && !entry.model.isEmpty {
-                    EventPalette.named(entry.model.paletteID).gradient
+                    CountdownWidgetBackdrop(model: entry.model, vibrant: false, photo: nil)
                 } else {
                     Color.clear
                 }

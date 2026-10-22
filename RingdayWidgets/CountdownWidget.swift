@@ -80,15 +80,7 @@ struct CountdownWidgetView: View {
 
     @ViewBuilder
     private var background: some View {
-        if vibrant {
-            Color.clear
-        } else if entry.model.style == .photo, let photo {
-            photo.resizable().scaledToFill()
-        } else if entry.model.isEmpty {
-            Color.clear
-        } else {
-            EventPalette.named(entry.model.paletteID).gradient
-        }
+        CountdownWidgetBackdrop(model: entry.model, vibrant: vibrant, photo: photo)
     }
 
     private var photo: Image? {

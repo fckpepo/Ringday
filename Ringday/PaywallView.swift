@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 import RingdayKit
 
 enum PaywallReason: String, Identifiable {
@@ -151,39 +150,15 @@ struct PaywallView: View {
     }
 
     private func widgetFace(_ style: WidgetStyle) -> some View {
-        var model = CountdownFaceModel.placeholder()
-        model.style = style
-        model.isUnlocked = true
-        let photo = style == .photo ? Self.previewPhoto : nil
-        return CountdownFace(model: model, family: .small, photo: photo)
-            .padding(8)
-            .frame(width: 158, height: 158)
-            .background { CountdownWidgetBackdrop(model: model, vibrant: false, photo: photo) }
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .allowsHitTesting(false)
+        let model = WidgetStylePreview.model(for: style)
+        return WidgetStylePreview.tile(
+            model: model,
+            family: .small,
+            photo: WidgetStylePreview.photo(for: model)
+        )
+        .frame(width: 158, height: 158)
+        .allowsHitTesting(false)
     }
-
-    private static let previewPhoto: Image = {
-        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 80, height: 80))
-        let image = renderer.image { context in
-            let colors = [
-                UIColor(red: 0.18, green: 0.42, blue: 0.48, alpha: 1).cgColor,
-                UIColor(red: 0.93, green: 0.62, blue: 0.38, alpha: 1).cgColor
-            ] as CFArray
-            guard let gradient = CGGradient(
-                colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                colors: colors,
-                locations: [0, 1]
-            ) else { return }
-            context.cgContext.drawLinearGradient(
-                gradient,
-                start: .zero,
-                end: CGPoint(x: 80, y: 80),
-                options: []
-            )
-        }
-        return Image(uiImage: image)
-    }()
 
     private var lifetimeCard: some View {
         HStack(alignment: .center, spacing: 12) {

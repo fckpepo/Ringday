@@ -63,6 +63,7 @@ struct EventDetailView: View {
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 Button(L10n.edit) { showEditor = true }
+                    .accessibilityLabel(L10n.edit)
                     .accessibilityIdentifier("event.edit")
                 Menu {
                     Button(role: .destructive) { confirmDelete = true } label: {
@@ -70,10 +71,10 @@ struct EventDetailView: View {
                     }
                     .accessibilityIdentifier("event.delete")
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Label(L10n.more, systemImage: "ellipsis.circle")
+                        .labelStyle(.iconOnly)
                 }
                 .accessibilityIdentifier("event.more")
-                .accessibilityLabel(L10n.more)
             }
         }
         .confirmationDialog(L10n.deleteConfirm, isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -81,6 +82,7 @@ struct EventDetailView: View {
                 library.delete(id: event.id)
                 dismiss()
             }
+            .accessibilityIdentifier("event.delete.confirm")
         }
         .sheet(isPresented: $showEditor) {
             NavigationStack {
@@ -140,8 +142,13 @@ struct EventDetailView: View {
             ? L10n.countUpYears(reading.nextMilestoneYears)
             : L10n.countUpElapsed(max(reading.nextMilestoneElapsed, 1))
         let nextMark = reading.nextMilestoneDate?.formatted(date: .abbreviated, time: .omitted) ?? ""
+        let countUpFooter = nextMark.isEmpty
+            ? L10n.daysBefore(max(reading.nextMilestoneElapsed - max(reading.days, 0), 0))
+            : nextMark
         let design = model.theme.fontDesign
         return VStack(spacing: 18) {
+            SymbolBadge(symbolRaw: event.symbolRaw, font: .system(size: 52))
+                .accessibilityHidden(true)
             ZStack {
                 ProgressRing(progress: presentation.progress, color: palette.color, lineWidth: 12)
                     .accessibilityHidden(true)
@@ -229,10 +236,16 @@ struct EventDetailView: View {
                 .frame(height: 6)
                 .accessibilityHidden(true)
                 HStack(alignment: .firstTextBaseline) {
-                    Text(presentation.kind == .countUp ? L10n.countUpStarted(when) : L10n.createdOn(created))
-                    Spacer(minLength: 8)
-                    Text(presentation.kind == .countUp ? nextMark : when)
-                        .multilineTextAlignment(.trailing)
+                    if presentation.kind == .countUp {
+                        Spacer(minLength: 0)
+                        Text(countUpFooter)
+                            .multilineTextAlignment(.trailing)
+                    } else {
+                        Text(L10n.createdOn(created))
+                        Spacer(minLength: 8)
+                        Text(when)
+                            .multilineTextAlignment(.trailing)
+                    }
                 }
                 .font(.caption)
                 .foregroundStyle(.secondary)
