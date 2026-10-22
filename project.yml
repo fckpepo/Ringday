@@ -1,0 +1,287 @@
+name: Faltam
+options:
+  bundleIdPrefix: io.mietto
+  deploymentTarget:
+    iOS: "18.0"
+    watchOS: "11.0"
+  developmentLanguage: pt-BR
+  knownRegions:
+    - pt-BR
+    - en
+    - es
+    - zh-Hans
+    - ja
+    - de
+    - fr
+  createIntermediateGroups: true
+  groupSortPosition: top
+  postGenCommand: /bin/sh Scripts/patch_watch_embed.sh
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGNING_REQUIRED: "NO"
+    DEVELOPMENT_TEAM: ""
+    AD_HOC_CODE_SIGNING_ALLOWED: YES
+    ENABLE_PREVIEWS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    GENERATE_INFOPLIST_FILE: YES
+    SUPPORTS_MACCATALYST: NO
+    ENABLE_MODULE_VERIFIER: NO
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+    Release:
+      SWIFT_COMPILATION_MODE: wholemodule
+
+configs:
+  Debug: debug
+  Release: release
+
+fileGroups:
+  - Faltam.storekit
+  - SPEC.md
+  - README.md
+  - CHANGELOG.md
+
+targets:
+  FaltamKit:
+    type: framework
+    platform: auto
+    supportedDestinations: [iOS, watchOS]
+    sources:
+      - path: FaltamKit
+        excludes:
+          - "**/*.entitlements"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.faltam.kit
+        PRODUCT_NAME: FaltamKit
+        PRODUCT_MODULE_NAME: FaltamKit
+        DEFINES_MODULE: YES
+        SKIP_INSTALL: YES
+        MACH_O_TYPE: staticlib
+        APPLICATION_EXTENSION_API_ONLY: YES
+        CODE_SIGN_ENTITLEMENTS: FaltamKit/FaltamKit.entitlements
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_INSTALL_OBJC_HEADER: NO
+        SDKROOT: auto
+        IPHONEOS_DEPLOYMENT_TARGET: "18.0"
+        WATCHOS_DEPLOYMENT_TARGET: "11.0"
+
+  Faltam:
+    type: application
+    platform: iOS
+    sources:
+      - path: Faltam
+        excludes:
+          - "**/*.entitlements"
+      - path: Resources/Localizable.xcstrings
+      - path: Resources/InfoPlist.xcstrings
+    dependencies:
+      - target: FaltamKit
+        embed: false
+        link: true
+      - target: FaltamWatch
+        embed: true
+        codeSign: false
+      - target: FaltamWidgets
+        embed: true
+        codeSign: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.faltam
+        PRODUCT_NAME: Faltam
+        INFOPLIST_FILE: Faltam/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Faltam/Faltam.entitlements
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        INFOPLIST_KEY_CFBundleDisplayName: Faltam
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSupportsMultipleScenes: NO
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "O Faltam usa o Calendário para você escolher um evento e criar uma contagem."
+        INFOPLIST_KEY_NSCalendarsUsageDescription: "O Faltam usa o Calendário para você escolher um evento e criar uma contagem."
+    info:
+      path: Faltam/Info.plist
+      properties:
+        CFBundleDisplayName: Faltam
+        CFBundleName: Faltam
+        NSSupportsLiveActivities: true
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        NSCalendarsFullAccessUsageDescription: "O Faltam usa o Calendário para você escolher um evento e criar uma contagem."
+        NSCalendarsUsageDescription: "O Faltam usa o Calendário para você escolher um evento e criar uma contagem."
+        CFBundleURLTypes:
+          - CFBundleURLName: io.mietto.faltam
+            CFBundleURLSchemes:
+              - faltam
+
+  FaltamWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - path: FaltamWatch
+        excludes:
+          - "**/*.entitlements"
+      - path: Resources/Localizable.xcstrings
+      - path: Resources/InfoPlist.xcstrings
+    dependencies:
+      - target: FaltamKit
+        embed: false
+        link: true
+      - target: FaltamWatchWidgets
+        embed: true
+        codeSign: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.faltam.watchkitapp
+        PRODUCT_NAME: FaltamWatch
+        INFOPLIST_FILE: FaltamWatch/Info.plist
+        CODE_SIGN_ENTITLEMENTS: FaltamWatch/FaltamWatch.entitlements
+        TARGETED_DEVICE_FAMILY: "4"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        SKIP_INSTALL: YES
+        WATCHOS_DEPLOYMENT_TARGET: "11.0"
+        INFOPLIST_KEY_CFBundleDisplayName: Faltam
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: io.mietto.faltam
+    info:
+      path: FaltamWatch/Info.plist
+      properties:
+        CFBundleDisplayName: Faltam
+        WKCompanionAppBundleIdentifier: io.mietto.faltam
+        WKApplication: true
+
+  FaltamWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: FaltamWidgets
+        excludes:
+          - "**/*.entitlements"
+      - path: Resources/Localizable.xcstrings
+      - path: Resources/InfoPlist.xcstrings
+    dependencies:
+      - target: FaltamKit
+        embed: false
+        link: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.faltam.widgets
+        PRODUCT_NAME: FaltamWidgets
+        INFOPLIST_FILE: FaltamWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: FaltamWidgets/FaltamWidgets.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Faltam
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+    info:
+      path: FaltamWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Faltam
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+  FaltamWatchWidgets:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: FaltamWatchWidgets
+        excludes:
+          - "**/*.entitlements"
+      - path: Resources/Localizable.xcstrings
+      - path: Resources/InfoPlist.xcstrings
+    dependencies:
+      - target: FaltamKit
+        embed: false
+        link: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.faltam.watchkitapp.watchwidgets
+        PRODUCT_NAME: FaltamWatchWidgets
+        INFOPLIST_FILE: FaltamWatchWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: FaltamWatchWidgets/FaltamWatchWidgets.entitlements
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        WATCHOS_DEPLOYMENT_TARGET: "11.0"
+        INFOPLIST_KEY_CFBundleDisplayName: Faltam
+        INFOPLIST_KEY_WKAppBundleIdentifier: io.mietto.faltam.watchkitapp
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
+    info:
+      path: FaltamWatchWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Faltam
+        WKAppBundleIdentifier: io.mietto.faltam.watchkitapp
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+
+  FaltamTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: FaltamTests
+        excludes:
+          - "**/*.entitlements"
+      - path: Resources/Localizable.xcstrings
+    dependencies:
+      - target: Faltam
+      - target: FaltamKit
+        embed: false
+        link: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.faltam.tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGN_ENTITLEMENTS: FaltamTests/FaltamTests.entitlements
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Faltam.app/Faltam"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  Faltam:
+    build:
+      targets:
+        Faltam: all
+        FaltamKit: all
+        FaltamWatch: all
+        FaltamWidgets: all
+        FaltamWatchWidgets: all
+        FaltamTests: [test]
+    run:
+      config: Debug
+      storeKitConfiguration: Faltam.storekit
+      commandLineArguments:
+        "-demoData": false
+        "-unlocked": false
+        "-skipOnboarding": false
+        "-onboarding": false
+    test:
+      config: Debug
+      targets:
+        - FaltamTests
+  FaltamWatch:
+    build:
+      targets:
+        FaltamWatch: all
+        FaltamKit: all
+        FaltamWatchWidgets: all
+    run:
+      config: Debug
+      storeKitConfiguration: Faltam.storekit
+      commandLineArguments:
+        "-demoData": false
+        "-unlocked": false
+        "-skipOnboarding": false
+        "-onboarding": false
