@@ -2,6 +2,12 @@
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.4.0] - 2026-10-22
+
+### Alterado
+
+- Renomeação para Ringday.
+
 ## [0.3.0] - 2026-10-22
 
 ### Alterado

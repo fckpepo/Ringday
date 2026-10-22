@@ -1,6 +1,13 @@
-# Faltam
+# Ringday
 
-Faltam mostra quantos dias faltam para uma data — ou há quantos dias ela passou. O app de iPhone, o Apple Watch, os widgets e a Live Activity leem a mesma contagem. A interface segue o idioma do sistema: português (Brasil) é a língua base, com inglês, espanhol, chinês simplificado, japonês, alemão e francês.
+Repositório: https://github.com/fckpepo/Ringday
+
+Ringday mostra quantos dias faltam para uma data — ou há quantos dias ela passou. O app de iPhone, o Apple Watch, os widgets e a Live Activity leem a mesma contagem. A interface segue o idioma do sistema: português (Brasil) é a língua base, com inglês, espanhol, chinês simplificado, japonês, alemão e francês.
+
+## Metadados da App Store
+
+- Título: Ringday: Countdown Widgets
+- Subtítulo: Watch the wait fill up
 
 ## O que o app faz
 
@@ -10,15 +17,15 @@ Faltam mostra quantos dias faltam para uma data — ou há quantos dias ela pass
 - Widget na Tela de Início (pequeno, médio e grande), na Tela Bloqueada (circular, retangular e inline) e no StandBy. Os estilos Clássico e Anel são grátis.
 - Sugestões no primeiro uso: Próxima viagem, Natal, Aniversário e Fim do ano. Um toque cria.
 - Importar um evento do Calendário.
-- Atalhos e Siri: “Quantos dias faltam para Natal no Faltam?”. A frase leva o nome do app porque a Apple exige isso nos App Shortcuts.
+- Atalhos e Siri: “Quantos dias faltam para Natal no Ringday?”. A frase leva o nome do app porque a Apple exige isso nos App Shortcuts.
 - Avisos locais em 100, 50, 30, 7 e 1 dias, e no dia. O pedido de permissão acontece ao salvar uma contagem, não na abertura.
-- Card para compartilhar. Grátis, com a marca “Feito com Faltam”. Desbloqueado, sem marca.
+- Card para compartilhar. Grátis, com a marca “Feito com Ringday”. Desbloqueado, sem marca.
 
 A repetição anual e mensal faz parte do plano grátis. 29 de fevereiro e o dia 31 caem no último dia válido do mês.
 
 ## Grátis vs Pro
 
-A compra única é `io.mietto.faltam.unlock`. O paywall só aparece num momento natural: a quarta contagem ativa, um estilo ou tema bloqueado, a lista de preparo, a Live Activity, alertas personalizados ou o widget Próximas. Não abre no lançamento. Não há iCloud nesta versão.
+A compra única é `io.mietto.ringday.pro`. O paywall só aparece num momento natural: a quarta contagem ativa, um estilo ou tema bloqueado, a lista de preparo, a Live Activity, alertas personalizados ou o widget Próximas. Não abre no lançamento. Não há iCloud nesta versão.
 
 | | Grátis | Pro |
 | --- | --- | --- |
@@ -34,7 +41,7 @@ A compra única é `io.mietto.faltam.unlock`. O paywall só aparece num momento 
 | Dias, semanas e horas | Sim | Sim |
 | Anel de progresso | Sim | Sim |
 | Sugestões no primeiro uso | Sim | Sim |
-| Card de compartilhamento | Com “Feito com Faltam” | Sem marca |
+| Card de compartilhamento | Com “Feito com Ringday” | Sem marca |
 | Apple Watch | — | App e complicações |
 | Foto de fundo | — | Widgets e card |
 | Temas | Padrão | Serifado e Mono |
@@ -60,23 +67,23 @@ xcodegen generate
 O projeto usa assinatura manual com identidade ad hoc (`CODE_SIGN_IDENTITY` igual a `-`) e não exige `DEVELOPMENT_TEAM`. Para o simulador:
 
 ```bash
-xcodebuild -project Faltam.xcodeproj -scheme Faltam \
+xcodebuild -project Ringday.xcodeproj -scheme Ringday \
   -destination 'generic/platform=iOS Simulator' \
-  -derivedDataPath '/Volumes/Mac 1Tb/Xcode/DerivedData/Faltam' \
+  -derivedDataPath '/Volumes/Mac 1Tb/Xcode/DerivedData/Ringday' \
   CODE_SIGNING_ALLOWED=NO build
 
-xcodebuild -project Faltam.xcodeproj -scheme FaltamWatch \
+xcodebuild -project Ringday.xcodeproj -scheme RingdayWatch \
   -destination 'generic/platform=watchOS Simulator' \
-  -derivedDataPath '/Volumes/Mac 1Tb/Xcode/DerivedData/Faltam' \
+  -derivedDataPath '/Volumes/Mac 1Tb/Xcode/DerivedData/Ringday' \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-Os testes ficam no scheme `Faltam`:
+Os testes ficam no scheme `Ringday`:
 
 ```bash
-xcodebuild -project Faltam.xcodeproj -scheme Faltam \
+xcodebuild -project Ringday.xcodeproj -scheme Ringday \
   -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
-  -derivedDataPath '/Volumes/Mac 1Tb/Xcode/DerivedData/Faltam' \
+  -derivedDataPath '/Volumes/Mac 1Tb/Xcode/DerivedData/Ringday' \
   CODE_SIGNING_ALLOWED=NO test
 ```
 
@@ -89,19 +96,19 @@ No scheme, os argumentos `-demoData`, `-unlocked`, `-skipOnboarding` e `-onboard
 - `-tab 0` abre Contagens e `-tab 1` abre Ajustes.
 - `-screen` aceita `list`, `detail`, `editor`, `paywall`, `settings`, `onboarding`, `checklist`, `share` ou `widgets`. `share` abre o detalhe já na folha de compartilhar. `widgets` mostra a galeria dos widgets, da Live Activity e da Dynamic Island com os eventos de demonstração. No app do Watch, `-screen watchgallery` mostra as complicações.
 
-A configuração StoreKit `Faltam.storekit` está ligada aos schemes Faltam e FaltamWatch. O produto não consumível é `io.mietto.faltam.unlock`.
+A configuração StoreKit `Ringday.storekit` está ligada aos schemes Ringday e RingdayWatch. O produto não consumível é `io.mietto.ringday.pro`.
 
 ## App Group e instalação ad hoc
 
-Todos os alvos (Faltam, FaltamWatch, FaltamWidgets, FaltamWatchWidgets, FaltamKit e FaltamTests) declaram o App Group `group.io.mietto.faltam`. O iPhone grava o SwiftData, as fotos e o snapshot dos widgets nesse contêiner. O Watch não compartilha o arquivo: ele recebe as contagens pela WatchConnectivity e grava a cópia local no grupo do relógio, de onde as complicações leem.
+Todos os alvos (Ringday, RingdayWatch, RingdayWidgets, RingdayWatchWidgets, RingdayKit e RingdayTests) declaram o App Group `group.io.mietto.ringday`. O iPhone grava o SwiftData, as fotos e o snapshot dos widgets nesse contêiner. O Watch não compartilha o arquivo: ele recebe as contagens pela WatchConnectivity e grava a cópia local no grupo do relógio, de onde as complicações leem.
 
 Para instalar num aparelho com assinatura ad hoc:
 
 1. Gere o projeto com `xcodegen generate`.
-2. Abra `Faltam.xcodeproj`.
+2. Abra `Ringday.xcodeproj`.
 3. Mantenha `CODE_SIGN_STYLE` em Manual e `CODE_SIGN_IDENTITY` em `-`, sem time de desenvolvimento, ou troque para o seu certificado ad hoc se for distribuir um `.ipa`.
-4. Confirme que o entitlement do App Group continua `group.io.mietto.faltam` em todos os alvos. Com um certificado de desenvolvimento ou ad hoc de verdade, o identificador também precisa existir no portal da Apple, no App ID de cada alvo.
-5. O Watch vai embutido em `PlugIns` do app de iPhone. As complicações vão embutidas no app do Watch. O bundle delas é `io.mietto.faltam.watchkitapp.watchwidgets`, porque a extensão precisa começar com o identificador do app do relógio.
+4. Confirme que o entitlement do App Group continua `group.io.mietto.ringday` em todos os alvos. Com um certificado de desenvolvimento ou ad hoc de verdade, o identificador também precisa existir no portal da Apple, no App ID de cada alvo.
+5. O Watch vai embutido em `PlugIns` do app de iPhone. As complicações vão embutidas no app do Watch. O bundle delas é `io.mietto.ringday.watchkitapp.watchwidgets`, porque a extensão precisa começar com o identificador do app do relógio.
 
 Sem assinatura (`CODE_SIGNING_ALLOWED=NO`), o simulador às vezes não entrega a pasta do App Group. Nesse caso o app avisa e usa um armazenamento só em memória. O widget deixa de ver os dados até a assinatura liberar o grupo.
 

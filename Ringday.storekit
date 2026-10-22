@@ -1,0 +1,75 @@
+{
+  "appPolicies": {
+    "eula": "",
+    "policies": [
+      {
+        "locale": "pt_BR",
+        "policyText": "",
+        "policyURL": ""
+      }
+    ]
+  },
+  "identifier": "F4A1C0DE",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "0.99",
+      "familyShareable": false,
+      "internalID": "6472000001",
+      "localizations": [
+        {
+          "description": "Contagens sem limite, Apple Watch, widgets, foto, temas e atividade ao vivo.",
+          "displayName": "Ringday Pro",
+          "locale": "pt_BR"
+        },
+        {
+          "description": "Unlimited countdowns, Apple Watch, widgets, photos, themes, and Live Activities.",
+          "displayName": "Ringday Pro",
+          "locale": "en_US"
+        },
+        {
+          "description": "Cuentas ilimitadas, Apple Watch, widgets, foto, temas y actividad en vivo.",
+          "displayName": "Ringday Pro",
+          "locale": "es_ES"
+        },
+        {
+          "description": "无限倒计时、Apple Watch、小组件、照片、主题和实时活动。",
+          "displayName": "Ringday Pro",
+          "locale": "zh_Hans"
+        },
+        {
+          "description": "無制限のカウントダウン、Apple Watch、ウィジェット、写真、テーマ、ライブアクティビティ。",
+          "displayName": "Ringday Pro",
+          "locale": "ja"
+        },
+        {
+          "description": "Unbegrenzte Countdowns, Apple Watch, Widgets, Fotos, Themen und Live-Aktivitäten.",
+          "displayName": "Ringday Pro",
+          "locale": "de"
+        },
+        {
+          "description": "Comptes illimités, Apple Watch, widgets, photo, thèmes et activité en direct.",
+          "displayName": "Ringday Pro",
+          "locale": "fr"
+        }
+      ],
+      "productID": "io.mietto.ringday.pro",
+      "referenceName": "Ringday Pro",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_applicationInternalID": "6472000099",
+    "_developerTeamID": "",
+    "_failTransactionsEnabled": false,
+    "_lastSynchronizedDate": 0,
+    "_locale": "pt_BR",
+    "_storefront": "BRA",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

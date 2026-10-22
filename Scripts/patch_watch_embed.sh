@@ -4,7 +4,7 @@
 # regions declared in project.yml are written here after generation.
 set -e
 root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
-proj="$root/Faltam.xcodeproj/project.pbxproj"
+proj="$root/Ringday.xcodeproj/project.pbxproj"
 [ -f "$proj" ] || exit 0
 python3 - "$proj" <<'PY'
 import pathlib, re, sys

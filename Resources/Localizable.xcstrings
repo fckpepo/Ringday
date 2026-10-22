@@ -242,43 +242,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam"
+            "value": "Ringday"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam"
+            "value": "Ringday"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam"
+            "value": "Ringday"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam"
+            "value": "Ringday"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam"
+            "value": "Ringday"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam"
+            "value": "Ringday"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam"
+            "value": "Ringday"
           }
         }
       }
@@ -336,43 +336,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Faltam precisa de acesso ao Calendário para importar um evento."
+            "value": "O Ringday precisa de acesso ao Calendário para importar um evento."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam needs Calendar access to import an event."
+            "value": "Ringday needs Calendar access to import an event."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam necesita acceso a Calendario para importar un evento."
+            "value": "Ringday necesita acceso a Calendario para importar un evento."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam 需要日历权限才能导入事件。"
+            "value": "Ringday 需要日历权限才能导入事件。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "予定を読み込むには、Faltam にカレンダーへのアクセスが必要です。"
+            "value": "予定を読み込むには、Ringday にカレンダーへのアクセスが必要です。"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam braucht Kalenderzugriff, um ein Ereignis zu importieren."
+            "value": "Ringday braucht Kalenderzugriff, um ein Ereignis zu importieren."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam a besoin d’accéder à Calendrier pour importer un événement."
+            "value": "Ringday a besoin d’accéder à Calendrier pour importer un événement."
           }
         }
       }
@@ -3626,43 +3626,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam"
+            "value": "Ringday"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam"
+            "value": "Ringday"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam"
+            "value": "Ringday"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam"
+            "value": "Ringday"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam"
+            "value": "Ringday"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam"
+            "value": "Ringday"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam"
+            "value": "Ringday"
           }
         }
       }
@@ -5365,43 +5365,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam Completo"
+            "value": "Ringday Pro"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam Complete"
+            "value": "Ringday Pro"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam Completo"
+            "value": "Ringday Pro"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam 完整版"
+            "value": "Ringday Pro"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam コンプリート"
+            "value": "Ringday Pro"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam Komplett"
+            "value": "Ringday Pro"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam Complet"
+            "value": "Ringday Pro"
           }
         }
       }
@@ -6117,43 +6117,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diga “Quantos dias faltam para Natal no Faltam?”."
+            "value": "Diga “Quantos dias faltam para Natal no Ringday?”."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Say “How many days until Christmas in Faltam?”."
+            "value": "Say “How many days until Christmas in Ringday?”."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di “¿Cuántos días faltan para Navidad en Faltam?”."
+            "value": "Di “¿Cuántos días faltan para Navidad en Ringday?”."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "说“Faltam 里距离圣诞节还有多少天？”。"
+            "value": "说“Ringday 里距离圣诞节还有多少天？”。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "「Faltam でクリスマスまであと何日？」と言ってください。"
+            "value": "「Ringday でクリスマスまであと何日？」と言ってください。"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sag „Wie viele Tage bis Weihnachten in Faltam?“."
+            "value": "Sag „Wie viele Tage bis Weihnachten in Ringday?“."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dites « Combien de jours avant Noël dans Faltam ? »."
+            "value": "Dites « Combien de jours avant Noël dans Ringday ? »."
           }
         }
       }
@@ -6446,43 +6446,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Feito com Faltam"
+            "value": "Feito com Ringday"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Made with Faltam"
+            "value": "Made with Ringday"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hecho con Faltam"
+            "value": "Hecho con Ringday"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "由 Faltam 制作"
+            "value": "由 Ringday 制作"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faltam で作成"
+            "value": "Ringday で作成"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemacht mit Faltam"
+            "value": "Gemacht mit Ringday"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fait avec Faltam"
+            "value": "Fait avec Ringday"
           }
         }
       }

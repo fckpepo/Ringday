@@ -1,0 +1,293 @@
+import PhotosUI
+import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
+import RingdayKit
+
+private struct PickedImage: Transferable {
+    var data: Data
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(importedContentType: .image) { data in
+            PickedImage(data: data)
+        }
+    }
+}
+
+struct EventEditorView: View {
+    @Environment(CountdownLibrary.self) private var library
+    @Environment(EntitlementStore.self) private var entitlements
+    @Environment(\.dismiss) private var dismiss
+    var eventID: UUID?
+    @Binding var paywall: PaywallReason?
+
+    @State private var name = ""
+    @State private var date = Calendar.current.date(byAdding: .day, value: 30, to: .now) ?? .now
+    @State private var includeTime = false
+    @State private var symbolRaw = "emoji:✨"
+    @State private var emoji = "✨"
+    @State private var paletteID = "sunset"
+    @State private var recurrence: Recurrence = .none
+    @State private var milestones: [Int] = []
+    @State private var milestoneDraft = ""
+    @State private var checklist: [String] = []
+    @State private var checklistDraft = ""
+    @State private var photoPath: String?
+    @State private var photoItem: PhotosPickerItem?
+    @State private var draftID = UUID()
+    @State private var confirmDelete = false
+
+    var body: some View {
+        Form {
+            Section {
+                TextField(L10n.namePlaceholder, text: $name)
+                    .accessibilityIdentifier("event.name")
+                DatePicker(L10n.date, selection: $date, displayedComponents: includeTime ? [.date, .hourAndMinute] : [.date])
+                    .accessibilityIdentifier("event.date")
+                Toggle(L10n.includeTime, isOn: $includeTime)
+                    .accessibilityIdentifier("event.time")
+            }
+
+            Section(L10n.symbol) {
+                TextField(L10n.emoji, text: $emoji)
+                    .accessibilityIdentifier("event.emoji")
+                    .onChange(of: emoji) { _, value in
+                        let trimmed = String(value.prefix(8))
+                        if trimmed != value { emoji = trimmed }
+                        if !trimmed.isEmpty { symbolRaw = "emoji:\(trimmed)" }
+                    }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))], spacing: 8) {
+                    ForEach(EventSymbol.emojis, id: \.self) { item in
+                        Button(item) {
+                            emoji = item
+                            symbolRaw = "emoji:\(item)"
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))], spacing: 8) {
+                    ForEach(EventSymbol.symbols, id: \.self) { item in
+                        Button {
+                            symbolRaw = "sf:\(item)"
+                            emoji = ""
+                        } label: {
+                            Image(systemName: item)
+                                .frame(width: 36, height: 36)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(item)
+                        .accessibilityIdentifier("event.symbol.\(item)")
+                    }
+                }
+            }
+
+            Section(L10n.color) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 44))], spacing: 10) {
+                    ForEach(EventPalette.all) { palette in
+                        Button {
+                            paletteID = palette.id
+                        } label: {
+                            Circle()
+                                .fill(palette.color)
+                                .frame(width: 32, height: 32)
+                                .overlay {
+                                    if paletteID == palette.id {
+                                        Image(systemName: "checkmark")
+                                            .font(.caption.bold())
+                                            .foregroundStyle(.white)
+                                    }
+                                }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(L10n.paletteName(palette.id))
+                        .accessibilityIdentifier("palette.\(palette.id)")
+                    }
+                }
+            }
+
+            Section(L10n.recurrence) {
+                ForEach(Recurrence.allCases) { option in
+                    Button {
+                        recurrence = option
+                    } label: {
+                        HStack {
+                            Text(L10n.recurrenceName(option))
+                            Spacer()
+                            if recurrence == option {
+                                Image(systemName: "checkmark")
+                                    .accessibilityHidden(true)
+                            }
+                        }
+                    }
+                    .accessibilityIdentifier("recurrence.\(option.rawValue)")
+                }
+            }
+
+            Section(L10n.photo) {
+                if entitlements.hasAccess {
+                    PhotosPicker(selection: $photoItem, matching: .images) {
+                        Label(L10n.photoChoose, systemImage: "photo")
+                    }
+                    .accessibilityIdentifier("event.photo")
+                    if photoPath != nil {
+                        Button(L10n.photoRemove, role: .destructive) {
+                            PhotoStore.remove(relativePath: photoPath)
+                            photoPath = nil
+                        }
+                    }
+                } else {
+                    Button {
+                        paywall = .photo
+                    } label: {
+                        Label(L10n.photoLocked, systemImage: "lock.fill")
+                    }
+                    .accessibilityIdentifier("event.photo")
+                }
+            }
+
+            Section(L10n.milestones) {
+                if entitlements.hasAccess {
+                    ForEach(milestones, id: \.self) { day in
+                        Text(L10n.daysBefore(day))
+                    }
+                    .onDelete { milestones.remove(atOffsets: $0) }
+                    HStack {
+                        TextField(L10n.milestonesPlaceholder, text: $milestoneDraft)
+                            .keyboardType(.numberPad)
+                        Button(L10n.milestonesAdd) { addMilestone() }
+                    }
+                    .accessibilityIdentifier("milestone.custom")
+                } else {
+                    ForEach(FeatureGate.defaultMilestones, id: \.self) { day in
+                        Text(L10n.daysBefore(day))
+                    }
+                    Button {
+                        paywall = .milestones
+                    } label: {
+                        Label(L10n.milestonesLocked, systemImage: "lock.fill")
+                    }
+                    .accessibilityIdentifier("milestone.custom")
+                }
+            }
+
+            Section(L10n.checklist) {
+                if entitlements.hasAccess {
+                    ForEach(checklist, id: \.self) { title in
+                        Text(title)
+                    }
+                    .onDelete { checklist.remove(atOffsets: $0) }
+                    HStack {
+                        TextField(L10n.checklistPlaceholder, text: $checklistDraft)
+                        Button(L10n.checklistAdd) {
+                            let trimmed = checklistDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                            guard !trimmed.isEmpty else { return }
+                            checklist.append(trimmed)
+                            checklistDraft = ""
+                        }
+                        .accessibilityIdentifier("checklist.add")
+                    }
+                } else {
+                    Button {
+                        paywall = .checklist
+                    } label: {
+                        Label(L10n.checklistLocked, systemImage: "lock.fill")
+                    }
+                    .accessibilityIdentifier("checklist.add")
+                }
+            }
+
+            if eventID != nil {
+                Section {
+                    Button(L10n.delete, role: .destructive) { confirmDelete = true }
+                        .accessibilityIdentifier("event.delete")
+                }
+            }
+        }
+        .navigationTitle(eventID == nil ? L10n.newEvent : L10n.editEvent)
+        .navigationBarTitleDisplayMode(.inline)
+        .ringdayScrollToolbar()
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                Button(L10n.cancel) { dismiss() }
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                Button(L10n.save, action: save)
+                    .accessibilityIdentifier("event.save")
+            }
+        }
+        .onAppear(perform: load)
+        .onChange(of: photoItem) { _, item in
+            guard let item else { return }
+            Task { await loadPhoto(item) }
+        }
+        .confirmationDialog(L10n.deleteConfirm, isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(L10n.delete, role: .destructive) {
+                if let eventID { library.delete(id: eventID) }
+                dismiss()
+            }
+        }
+    }
+
+    private func load() {
+        guard let eventID, let event = library.event(id: eventID) else { return }
+        name = event.name
+        date = event.scheduledDate
+        includeTime = event.hasTime
+        symbolRaw = event.symbolRaw
+        if case .emoji(let value) = event.symbol { emoji = value }
+        paletteID = event.paletteID
+        recurrence = event.recurrence
+        milestones = event.milestoneList ?? []
+        checklist = event.checklistSorted.map(\.title)
+        photoPath = event.photoRelativePath
+    }
+
+    private func addMilestone() {
+        guard let value = Int(milestoneDraft) else { return }
+        milestones = FeatureGate.sanitize(milestones + [value])
+        milestoneDraft = ""
+    }
+
+    private func save() {
+        let draft = EventDraft(
+            name: name,
+            scheduledDate: date,
+            hasTime: includeTime,
+            symbolRaw: symbolRaw,
+            paletteID: paletteID,
+            recurrence: recurrence,
+            milestones: entitlements.hasAccess ? milestones : nil,
+            checklistTitles: entitlements.hasAccess ? checklist : [],
+            photoRelativePath: entitlements.hasAccess ? photoPath : nil
+        )
+        let result: SaveResult
+        if let eventID {
+            result = library.update(eventID, draft: draft)
+        } else {
+            result = library.create(draft, id: draftID)
+        }
+        switch result {
+        case .saved:
+            Task { await NotificationScheduler.authorizeAndSync(library: library) }
+            dismiss()
+        case .needsUnlock:
+            paywall = .limit
+        case .invalidName:
+            break
+        }
+    }
+
+    private func loadPhoto(_ item: PhotosPickerItem) async {
+        guard entitlements.hasAccess else {
+            paywall = .photo
+            return
+        }
+        guard let picked = try? await item.loadTransferable(type: PickedImage.self),
+              let image = UIImage(data: picked.data),
+              let jpeg = image.jpegData(compressionQuality: 0.82) else { return }
+        let id = eventID ?? draftID
+        if let path = try? PhotoStore.save(jpeg, id: id) {
+            photoPath = path
+        }
+    }
+}

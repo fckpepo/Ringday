@@ -1,4 +1,4 @@
-name: Faltam
+name: Ringday
 options:
   bundleIdPrefix: io.mietto
   deploymentTarget:
@@ -20,7 +20,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.3.0"
+    MARKETING_VERSION: "0.4.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
@@ -44,226 +44,226 @@ configs:
   Release: release
 
 fileGroups:
-  - Faltam.storekit
+  - Ringday.storekit
   - SPEC.md
   - README.md
   - CHANGELOG.md
 
 targets:
-  FaltamKit:
+  RingdayKit:
     type: framework
     platform: auto
     supportedDestinations: [iOS, watchOS]
     sources:
-      - path: FaltamKit
+      - path: RingdayKit
         excludes:
           - "**/*.entitlements"
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.faltam.kit
-        PRODUCT_NAME: FaltamKit
-        PRODUCT_MODULE_NAME: FaltamKit
+        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.ringday.kit
+        PRODUCT_NAME: RingdayKit
+        PRODUCT_MODULE_NAME: RingdayKit
         DEFINES_MODULE: YES
         SKIP_INSTALL: YES
         MACH_O_TYPE: staticlib
         APPLICATION_EXTENSION_API_ONLY: YES
-        CODE_SIGN_ENTITLEMENTS: FaltamKit/FaltamKit.entitlements
+        CODE_SIGN_ENTITLEMENTS: RingdayKit/RingdayKit.entitlements
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_INSTALL_OBJC_HEADER: NO
         SDKROOT: auto
         IPHONEOS_DEPLOYMENT_TARGET: "18.0"
         WATCHOS_DEPLOYMENT_TARGET: "11.0"
 
-  Faltam:
+  Ringday:
     type: application
     platform: iOS
     sources:
-      - path: Faltam
+      - path: Ringday
         excludes:
           - "**/*.entitlements"
       - path: Resources/Localizable.xcstrings
       - path: Resources/InfoPlist.xcstrings
-      - path: Resources/Faltam.icon
+      - path: Resources/Ringday.icon
     dependencies:
-      - target: FaltamKit
+      - target: RingdayKit
         embed: false
         link: true
-      - target: FaltamWatch
+      - target: RingdayWatch
         embed: true
         codeSign: false
-      - target: FaltamWidgets
+      - target: RingdayWidgets
         embed: true
         codeSign: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.faltam
-        PRODUCT_NAME: Faltam
-        INFOPLIST_FILE: Faltam/Info.plist
-        CODE_SIGN_ENTITLEMENTS: Faltam/Faltam.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.ringday
+        PRODUCT_NAME: Ringday
+        INFOPLIST_FILE: Ringday/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Ringday/Ringday.entitlements
         TARGETED_DEVICE_FAMILY: "1"
-        ASSETCATALOG_COMPILER_APPICON_NAME: Faltam
+        ASSETCATALOG_COMPILER_APPICON_NAME: Ringday
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         SUPPORTS_MACCATALYST: NO
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
-        INFOPLIST_KEY_CFBundleDisplayName: Faltam
+        INFOPLIST_KEY_CFBundleDisplayName: Ringday
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSupportsMultipleScenes: NO
-        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "O Faltam usa o Calendário para você escolher um evento e criar uma contagem."
-        INFOPLIST_KEY_NSCalendarsUsageDescription: "O Faltam usa o Calendário para você escolher um evento e criar uma contagem."
+        INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription: "O Ringday usa o Calendário para você escolher um evento e criar uma contagem."
+        INFOPLIST_KEY_NSCalendarsUsageDescription: "O Ringday usa o Calendário para você escolher um evento e criar uma contagem."
     info:
-      path: Faltam/Info.plist
+      path: Ringday/Info.plist
       properties:
-        CFBundleDisplayName: Faltam
-        CFBundleName: Faltam
+        CFBundleDisplayName: Ringday
+        CFBundleName: Ringday
         NSSupportsLiveActivities: true
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
-        NSCalendarsFullAccessUsageDescription: "O Faltam usa o Calendário para você escolher um evento e criar uma contagem."
-        NSCalendarsUsageDescription: "O Faltam usa o Calendário para você escolher um evento e criar uma contagem."
+        NSCalendarsFullAccessUsageDescription: "O Ringday usa o Calendário para você escolher um evento e criar uma contagem."
+        NSCalendarsUsageDescription: "O Ringday usa o Calendário para você escolher um evento e criar uma contagem."
         CFBundleURLTypes:
-          - CFBundleURLName: io.mietto.faltam
+          - CFBundleURLName: io.mietto.ringday
             CFBundleURLSchemes:
-              - faltam
+              - ringday
 
-  FaltamWatch:
+  RingdayWatch:
     type: application
     platform: watchOS
     sources:
-      - path: FaltamWatch
+      - path: RingdayWatch
         excludes:
           - "**/*.entitlements"
       - path: Resources/Localizable.xcstrings
       - path: Resources/InfoPlist.xcstrings
-      - path: Resources/Faltam.icon
+      - path: Resources/Ringday.icon
     dependencies:
-      - target: FaltamKit
+      - target: RingdayKit
         embed: false
         link: true
-      - target: FaltamWatchWidgets
+      - target: RingdayWatchWidgets
         embed: true
         codeSign: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.faltam.watchkitapp
-        PRODUCT_NAME: FaltamWatch
-        INFOPLIST_FILE: FaltamWatch/Info.plist
-        CODE_SIGN_ENTITLEMENTS: FaltamWatch/FaltamWatch.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.ringday.watchkitapp
+        PRODUCT_NAME: RingdayWatch
+        INFOPLIST_FILE: RingdayWatch/Info.plist
+        CODE_SIGN_ENTITLEMENTS: RingdayWatch/RingdayWatch.entitlements
         TARGETED_DEVICE_FAMILY: "4"
-        ASSETCATALOG_COMPILER_APPICON_NAME: Faltam
+        ASSETCATALOG_COMPILER_APPICON_NAME: Ringday
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         SKIP_INSTALL: YES
         WATCHOS_DEPLOYMENT_TARGET: "11.0"
-        INFOPLIST_KEY_CFBundleDisplayName: Faltam
-        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: io.mietto.faltam
+        INFOPLIST_KEY_CFBundleDisplayName: Ringday
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: io.mietto.ringday
     info:
-      path: FaltamWatch/Info.plist
+      path: RingdayWatch/Info.plist
       properties:
-        CFBundleDisplayName: Faltam
-        WKCompanionAppBundleIdentifier: io.mietto.faltam
+        CFBundleDisplayName: Ringday
+        WKCompanionAppBundleIdentifier: io.mietto.ringday
         WKApplication: true
 
-  FaltamWidgets:
+  RingdayWidgets:
     type: app-extension
     platform: iOS
     sources:
-      - path: FaltamWidgets
+      - path: RingdayWidgets
         excludes:
           - "**/*.entitlements"
       - path: Resources/Localizable.xcstrings
       - path: Resources/InfoPlist.xcstrings
     dependencies:
-      - target: FaltamKit
+      - target: RingdayKit
         embed: false
         link: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.faltam.widgets
-        PRODUCT_NAME: FaltamWidgets
-        INFOPLIST_FILE: FaltamWidgets/Info.plist
-        CODE_SIGN_ENTITLEMENTS: FaltamWidgets/FaltamWidgets.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.ringday.widgets
+        PRODUCT_NAME: RingdayWidgets
+        INFOPLIST_FILE: RingdayWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: RingdayWidgets/RingdayWidgets.entitlements
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Faltam
+        INFOPLIST_KEY_CFBundleDisplayName: Ringday
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
     info:
-      path: FaltamWidgets/Info.plist
+      path: RingdayWidgets/Info.plist
       properties:
-        CFBundleDisplayName: Faltam
+        CFBundleDisplayName: Ringday
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
 
-  FaltamWatchWidgets:
+  RingdayWatchWidgets:
     type: app-extension
     platform: watchOS
     sources:
-      - path: FaltamWatchWidgets
+      - path: RingdayWatchWidgets
         excludes:
           - "**/*.entitlements"
       - path: Resources/Localizable.xcstrings
       - path: Resources/InfoPlist.xcstrings
     dependencies:
-      - target: FaltamKit
+      - target: RingdayKit
         embed: false
         link: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.faltam.watchkitapp.watchwidgets
-        PRODUCT_NAME: FaltamWatchWidgets
-        INFOPLIST_FILE: FaltamWatchWidgets/Info.plist
-        CODE_SIGN_ENTITLEMENTS: FaltamWatchWidgets/FaltamWatchWidgets.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.ringday.watchkitapp.watchwidgets
+        PRODUCT_NAME: RingdayWatchWidgets
+        INFOPLIST_FILE: RingdayWatchWidgets/Info.plist
+        CODE_SIGN_ENTITLEMENTS: RingdayWatchWidgets/RingdayWatchWidgets.entitlements
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
         WATCHOS_DEPLOYMENT_TARGET: "11.0"
-        INFOPLIST_KEY_CFBundleDisplayName: Faltam
-        INFOPLIST_KEY_WKAppBundleIdentifier: io.mietto.faltam.watchkitapp
+        INFOPLIST_KEY_CFBundleDisplayName: Ringday
+        INFOPLIST_KEY_WKAppBundleIdentifier: io.mietto.ringday.watchkitapp
         LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks"
     info:
-      path: FaltamWatchWidgets/Info.plist
+      path: RingdayWatchWidgets/Info.plist
       properties:
-        CFBundleDisplayName: Faltam
-        WKAppBundleIdentifier: io.mietto.faltam.watchkitapp
+        CFBundleDisplayName: Ringday
+        WKAppBundleIdentifier: io.mietto.ringday.watchkitapp
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
 
-  FaltamTests:
+  RingdayTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: FaltamTests
+      - path: RingdayTests
         excludes:
           - "**/*.entitlements"
       - path: Resources/Localizable.xcstrings
     dependencies:
-      - target: Faltam
-      - target: FaltamKit
+      - target: Ringday
+      - target: RingdayKit
         embed: false
         link: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.faltam.tests
+        PRODUCT_BUNDLE_IDENTIFIER: io.mietto.ringday.tests
         GENERATE_INFOPLIST_FILE: YES
-        CODE_SIGN_ENTITLEMENTS: FaltamTests/FaltamTests.entitlements
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Faltam.app/Faltam"
+        CODE_SIGN_ENTITLEMENTS: RingdayTests/RingdayTests.entitlements
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Ringday.app/Ringday"
         BUNDLE_LOADER: "$(TEST_HOST)"
 
 schemes:
-  Faltam:
+  Ringday:
     build:
       targets:
-        Faltam: all
-        FaltamKit: all
-        FaltamWatch: all
-        FaltamWidgets: all
-        FaltamWatchWidgets: all
-        FaltamTests: [test]
+        Ringday: all
+        RingdayKit: all
+        RingdayWatch: all
+        RingdayWidgets: all
+        RingdayWatchWidgets: all
+        RingdayTests: [test]
     run:
       config: Debug
-      storeKitConfiguration: Faltam.storekit
+      storeKitConfiguration: Ringday.storekit
       commandLineArguments:
         "-demoData": false
         "-unlocked": false
@@ -272,16 +272,16 @@ schemes:
     test:
       config: Debug
       targets:
-        - FaltamTests
-  FaltamWatch:
+        - RingdayTests
+  RingdayWatch:
     build:
       targets:
-        FaltamWatch: all
-        FaltamKit: all
-        FaltamWatchWidgets: all
+        RingdayWatch: all
+        RingdayKit: all
+        RingdayWatchWidgets: all
     run:
       config: Debug
-      storeKitConfiguration: Faltam.storekit
+      storeKitConfiguration: Ringday.storekit
       commandLineArguments:
         "-demoData": false
         "-unlocked": false
