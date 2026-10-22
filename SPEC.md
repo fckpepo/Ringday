@@ -4,7 +4,7 @@ Same model as Banho: iPhone + Apple Watch, free download + one-time unlock (Stor
 
 ## Core (free)
 - Create an event: name, date (optional time), emoji or icon, color. Shows "faltam 72 dias" big and beautiful, plus weeks/hours toggle.
-- Up to 3 active countdowns, 1 home-screen widget style, past events become "há X dias" (count-up).
+- Up to 1 active item (countdown or count-up), past events become "há X dias" and do not use the slot. A count-up does. Count-up: pick a start date (today or earlier), show elapsed calendar days ("Hoje", then "1 dia", "2 dias"…), phrase the title ("3 dias sem fumar"), and where it fits show the start date ("Desde 10 de out. de 2026") under that phrase. Milestones at 7/30/100/365 days and each yearly anniversary.
 
 ## Why people come back (retention)
 - Widgets are the product: home, lock screen, StandBy, Watch complication. The user looks at it every day without opening the app.
@@ -26,7 +26,7 @@ Same model as Banho: iPhone + Apple Watch, free download + one-time unlock (Stor
 - Visual polish over features: big type, smooth number transitions, haptics, beautiful default palettes. Native look (SF Symbols, system fonts, HIG).
 - Calendar import (EventKit) to pick an existing event as a countdown.
 - Siri / App Intents / Shortcuts: "quantos dias faltam pra viagem?".
-- Show the paywall at natural moments (4th countdown, tapping a locked widget style), never on launch; free tier must stay genuinely useful.
+- Show the paywall at natural moments (2nd active item, tapping a locked widget style), never on launch; free tier must stay genuinely useful.
 
 ## Deliverables
 - Private repo like Banho, tests passing, screenshots of iPhone, widgets and Watch before/after design passes, report to Norte.

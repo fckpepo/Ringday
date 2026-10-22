@@ -30,14 +30,19 @@ enum NotificationScheduler {
                 for item in plan {
                     let content = UNMutableNotificationContent()
                     content.title = L10n.notificationTitle
-                    content.body = L10n.notificationBody(daysBefore: item.daysBefore, name: item.name)
+                    content.body = L10n.notificationBody(
+                        daysBefore: item.daysBefore,
+                        name: item.name,
+                        kind: item.kind,
+                        anniversaryYears: item.anniversaryYears
+                    )
                     content.sound = .default
                     let components = Calendar.current.dateComponents(
                         [.year, .month, .day, .hour, .minute],
                         from: item.fireAt
                     )
                     let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-                    let identifier = "ringday.\(item.eventID.uuidString).\(item.daysBefore)"
+                    let identifier = "ringday.\(item.eventID.uuidString).\(item.identifierSuffix)"
                     let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
                     center.add(request)
                 }

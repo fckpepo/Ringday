@@ -38,8 +38,10 @@ struct EventDetailView: View {
         return ScrollView {
             VStack(spacing: 22) {
                 hero(event, model: model, reading: reading, palette: palette)
-                unitControl(palette)
-                checklist(event)
+                if event.kind == .countdown {
+                    unitControl(palette)
+                    checklist(event)
+                }
                 shareButton
             }
             .padding(.horizontal, 20)
@@ -134,6 +136,10 @@ struct EventDetailView: View {
         let percent = Int((min(1, max(0, presentation.progress)) * 100).rounded())
         let created = event.createdAt.formatted(date: .abbreviated, time: .omitted)
         let when = reading.target.formatted(date: .abbreviated, time: event.hasTime ? .shortened : .omitted)
+        let countUpMark = reading.nextMilestoneYears > 0
+            ? L10n.countUpYears(reading.nextMilestoneYears)
+            : L10n.countUpElapsed(max(reading.nextMilestoneElapsed, 1))
+        let nextMark = reading.nextMilestoneDate?.formatted(date: .abbreviated, time: .omitted) ?? ""
         let design = model.theme.fontDesign
         return VStack(spacing: 18) {
             ZStack {
@@ -192,8 +198,24 @@ struct EventDetailView: View {
             .accessibilityLabel(presentation.sentence)
             .accessibilityIdentifier("event.detail.number")
 
+            if presentation.kind == .countUp {
+                Text(presentation.phrase)
+                    .font(.title3.weight(.semibold))
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(3)
+                if !presentation.sinceLine.isEmpty {
+                    Text(presentation.sinceLine)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.7)
+                        .lineLimit(2)
+                }
+            }
+
             VStack(alignment: .leading, spacing: 8) {
-                Text(L10n.waitProgress(percent))
+                Text(presentation.kind == .countUp ? L10n.countUpNext(countUpMark) : L10n.waitProgress(percent))
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -207,9 +229,9 @@ struct EventDetailView: View {
                 .frame(height: 6)
                 .accessibilityHidden(true)
                 HStack(alignment: .firstTextBaseline) {
-                    Text(L10n.createdOn(created))
+                    Text(presentation.kind == .countUp ? L10n.countUpStarted(when) : L10n.createdOn(created))
                     Spacer(minLength: 8)
-                    Text(when)
+                    Text(presentation.kind == .countUp ? nextMark : when)
                         .multilineTextAlignment(.trailing)
                 }
                 .font(.caption)

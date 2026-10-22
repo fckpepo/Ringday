@@ -16,10 +16,16 @@ struct ShareCardView: View {
                 .font(.title.weight(.semibold))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white)
-            Text(model.presentation.countLine)
+            Text(model.presentation.kind == .countUp ? model.presentation.phrase : model.presentation.countLine)
                 .font(.body)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.9))
+            if model.presentation.kind == .countUp, !model.presentation.sinceLine.isEmpty {
+                Text(model.presentation.sinceLine)
+                    .font(.callout)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.white.opacity(0.85))
+            }
             Spacer(minLength: 0)
             if showsWatermark {
                 Text(L10n.watermark)

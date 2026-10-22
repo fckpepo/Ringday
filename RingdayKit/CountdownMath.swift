@@ -22,6 +22,14 @@ public enum CountdownPhase: String, Codable, Equatable, Sendable {
     case past
 }
 
+/// Countdown waits for a date. Count-up measures calendar days since a start date.
+public enum EventKind: String, Codable, CaseIterable, Identifiable, Sendable {
+    case countdown
+    case countUp
+
+    public var id: String { rawValue }
+}
+
 public enum WidgetStyle: String, Codable, CaseIterable, Identifiable, Sendable {
     case classic
     case ring
@@ -63,6 +71,7 @@ public struct CountdownInput: Equatable, Sendable {
     public var minute: Int
     public var anchorYear: Int
     public var recurrence: Recurrence
+    public var kind: EventKind
 
     public init(
         scheduledDate: Date,
@@ -73,7 +82,8 @@ public struct CountdownInput: Equatable, Sendable {
         hour: Int,
         minute: Int,
         anchorYear: Int,
-        recurrence: Recurrence
+        recurrence: Recurrence,
+        kind: EventKind = .countdown
     ) {
         self.scheduledDate = scheduledDate
         self.createdAt = createdAt
@@ -84,6 +94,7 @@ public struct CountdownInput: Equatable, Sendable {
         self.minute = minute
         self.anchorYear = anchorYear
         self.recurrence = recurrence
+        self.kind = kind
     }
 }
 
@@ -99,6 +110,12 @@ public struct CountdownReading: Equatable, Sendable {
     public var progress: Double
     public var target: Date
     public var showsLiveActivity: Bool
+    public var kind: EventKind = .countdown
+    /// Next count-up mark, in elapsed calendar days. Zero for a countdown.
+    public var nextMilestoneElapsed: Int = 0
+    /// Nonzero when the next count-up mark is a yearly anniversary.
+    public var nextMilestoneYears: Int = 0
+    public var nextMilestoneDate: Date? = nil
 
     public func count(for unit: DisplayUnit) -> Int {
         switch unit {
@@ -119,12 +136,30 @@ public struct MilestoneFire: Equatable, Sendable {
     }
 }
 
+public struct CountUpMilestoneFire: Equatable, Sendable {
+    public var elapsedDays: Int
+    /// Zero for a fixed day mark. One or more when the fire is a yearly anniversary.
+    public var anniversaryYears: Int
+    public var fireAt: Date
+
+    public init(elapsedDays: Int, anniversaryYears: Int, fireAt: Date) {
+        self.elapsedDays = elapsedDays
+        self.anniversaryYears = anniversaryYears
+        self.fireAt = fireAt
+    }
+}
+
 public enum CountdownMath {
     /// Calendar-day distance using each instant's start of day. DST does not add or drop a day.
     public static func calendarDays(from start: Date, to end: Date, calendar: Calendar) -> Int {
         let startDay = calendar.startOfDay(for: start)
         let endDay = calendar.startOfDay(for: end)
         return calendar.dateComponents([.day], from: startDay, to: endDay).day ?? 0
+    }
+
+    /// Elapsed calendar days from a count-up start to now. The start day is 0. A future start stays 0.
+    public static func elapsedDays(from start: Date, to now: Date, calendar: Calendar) -> Int {
+        max(0, calendarDays(from: start, to: now, calendar: calendar))
     }
 
     /// Elapsed hours in the calendar. An hour is a clock hour, so a 23-hour DST day counts as 23.
@@ -293,6 +328,9 @@ public enum CountdownMath {
         now: Date,
         calendar: Calendar
     ) -> CountdownReading {
+        if input.kind == .countUp {
+            return countUpReading(start: input.scheduledDate, now: now, calendar: calendar)
+        }
         let recurrence = FeatureGate.resolvedRecurrence(input.recurrence, isUnlocked: isUnlocked)
         let anchor: Date
         if recurrence == .none {
@@ -406,5 +444,158 @@ public enum CountdownMath {
             result.append(MilestoneFire(daysBefore: days, fireAt: fire))
         }
         return result.sorted { $0.fireAt < $1.fireAt }
+    }
+
+    /// Count-up reading. Day 0 is the start's calendar day in `calendar`'s time zone.
+    public static func countUpReading(
+        start: Date,
+        now: Date,
+        dayMarks: [Int] = FeatureGate.countUpMilestones,
+        calendar: Calendar
+    ) -> CountdownReading {
+        let startDay = calendar.startOfDay(for: start)
+        let elapsed = elapsedDays(from: startDay, to: now, calendar: calendar)
+        let target = nextCountUpTarget(start: startDay, elapsed: elapsed, dayMarks: dayMarks, calendar: calendar)
+        let floor = previousCountUpFloor(start: startDay, elapsed: elapsed, dayMarks: dayMarks, calendar: calendar)
+        let span = target.elapsedDays - floor
+        let progress = span <= 0 ? 1 : min(1, max(0, Double(elapsed - floor) / Double(span)))
+        let yearsToday = countUpAnniversaryYears(start: startDay, now: now, calendar: calendar)
+        let onDayMark = elapsed > 0 && dayMarks.contains(elapsed)
+        return CountdownReading(
+            phase: elapsed == 0 ? .today : .upcoming,
+            days: elapsed,
+            weeks: weekCount(days: elapsed),
+            hours: max(0, hourCount(from: startDay, to: now, calendar: calendar)),
+            minutes: 0,
+            usesClock: false,
+            progress: progress,
+            target: startDay,
+            showsLiveActivity: onDayMark || yearsToday > 0,
+            kind: .countUp,
+            nextMilestoneElapsed: target.elapsedDays,
+            nextMilestoneYears: target.anniversaryYears,
+            nextMilestoneDate: target.date
+        )
+    }
+
+    /// Years since the start when today is that anniversary. February 29 clamps to the last day of February.
+    public static func countUpAnniversaryYears(start: Date, now: Date, calendar: Calendar) -> Int {
+        let startDay = calendar.startOfDay(for: start)
+        let today = calendar.startOfDay(for: now)
+        let startYear = calendar.component(.year, from: startDay)
+        let todayYear = calendar.component(.year, from: today)
+        guard todayYear > startYear else { return 0 }
+        let years = todayYear - startYear
+        let anniversary = anniversaryDate(start: startDay, years: years, calendar: calendar)
+        return calendar.startOfDay(for: anniversary) == today ? years : 0
+    }
+
+    public static func anniversaryDate(start: Date, years: Int, calendar: Calendar) -> Date {
+        let startDay = calendar.startOfDay(for: start)
+        let parts = calendar.dateComponents([.year, .month, .day], from: startDay)
+        return civilDate(
+            year: (parts.year ?? calendar.component(.year, from: startDay)) + years,
+            month: parts.month ?? 1,
+            day: parts.day ?? 1,
+            calendar: calendar
+        )
+    }
+
+    /// Future count-up alerts at 09:00 local: the day marks, plus each yearly anniversary.
+    /// A day mark that lands on an anniversary is dropped so that morning fires once.
+    public static func countUpMilestoneFires(
+        start: Date,
+        now: Date,
+        dayMarks: [Int] = FeatureGate.countUpMilestones,
+        calendar: Calendar,
+        anniversaryLimit: Int = 6,
+        hour: Int = 9,
+        minute: Int = 0
+    ) -> [CountUpMilestoneFire] {
+        let startDay = calendar.startOfDay(for: start)
+        var result: [CountUpMilestoneFire] = []
+        var anniversaryDays = Set<Date>()
+        var year = 1
+        var added = 0
+        while added < anniversaryLimit && year < 80 {
+            let date = anniversaryDate(start: startDay, years: year, calendar: calendar)
+            let day = calendar.startOfDay(for: date)
+            year += 1
+            guard let fire = clockTime(on: day, hour: hour, minute: minute, calendar: calendar), fire > now else { continue }
+            added += 1
+            anniversaryDays.insert(day)
+            let elapsed = max(0, calendarDays(from: startDay, to: day, calendar: calendar))
+            result.append(CountUpMilestoneFire(elapsedDays: elapsed, anniversaryYears: year - 1, fireAt: fire))
+        }
+
+        var seen = Set<Int>()
+        for raw in dayMarks {
+            let days = min(max(raw, 1), 9999)
+            guard seen.insert(days).inserted else { continue }
+            guard let day = calendar.date(byAdding: .day, value: days, to: startDay) else { continue }
+            let dayStart = calendar.startOfDay(for: day)
+            if anniversaryDays.contains(dayStart) { continue }
+            guard let fire = clockTime(on: dayStart, hour: hour, minute: minute, calendar: calendar), fire > now else { continue }
+            result.append(CountUpMilestoneFire(elapsedDays: days, anniversaryYears: 0, fireAt: fire))
+        }
+        return result.sorted { $0.fireAt < $1.fireAt }
+    }
+
+    private struct CountUpTarget {
+        var elapsedDays: Int
+        var anniversaryYears: Int
+        var date: Date
+    }
+
+    private static func nextCountUpTarget(start: Date, elapsed: Int, dayMarks: [Int], calendar: Calendar) -> CountUpTarget {
+        var best: CountUpTarget?
+        func consider(_ candidate: CountUpTarget) {
+            guard candidate.elapsedDays > elapsed else { return }
+            guard let current = best else {
+                best = candidate
+                return
+            }
+            if candidate.elapsedDays < current.elapsedDays
+                || (candidate.elapsedDays == current.elapsedDays && candidate.anniversaryYears > current.anniversaryYears) {
+                best = candidate
+            }
+        }
+        for mark in dayMarks where mark > elapsed {
+            guard let date = calendar.date(byAdding: .day, value: mark, to: start) else { continue }
+            consider(CountUpTarget(elapsedDays: mark, anniversaryYears: 0, date: calendar.startOfDay(for: date)))
+        }
+        for year in 1..<80 {
+            let date = anniversaryDate(start: start, years: year, calendar: calendar)
+            let days = max(0, calendarDays(from: start, to: date, calendar: calendar))
+            consider(CountUpTarget(elapsedDays: days, anniversaryYears: year, date: calendar.startOfDay(for: date)))
+            if days > elapsed { break }
+        }
+        if let best { return best }
+        let fallback = calendar.date(byAdding: .day, value: 365, to: start) ?? start
+        return CountUpTarget(elapsedDays: elapsed + 365, anniversaryYears: 0, date: calendar.startOfDay(for: fallback))
+    }
+
+    private static func previousCountUpFloor(start: Date, elapsed: Int, dayMarks: [Int], calendar: Calendar) -> Int {
+        var floor = 0
+        for mark in dayMarks where mark > 0 && mark <= elapsed {
+            floor = max(floor, mark)
+        }
+        var year = 1
+        while year < 80 {
+            let date = anniversaryDate(start: start, years: year, calendar: calendar)
+            let days = max(0, calendarDays(from: start, to: date, calendar: calendar))
+            if days > elapsed { break }
+            floor = max(floor, days)
+            year += 1
+        }
+        return floor
+    }
+
+    private static func clockTime(on day: Date, hour: Int, minute: Int, calendar: Calendar) -> Date? {
+        var components = calendar.dateComponents([.year, .month, .day], from: day)
+        components.hour = hour
+        components.minute = minute
+        components.second = 0
+        return calendar.date(from: components)
     }
 }

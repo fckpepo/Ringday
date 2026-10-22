@@ -7,6 +7,18 @@ public struct NotificationPlanItem: Equatable, Sendable {
     public var name: String
     public var daysBefore: Int
     public var fireAt: Date
+    public var kind: EventKind = .countdown
+    public var anniversaryYears: Int = 0
+
+    public var identifierSuffix: String {
+        switch kind {
+        case .countdown:
+            return "before.\(daysBefore)"
+        case .countUp:
+            if anniversaryYears > 0 { return "year.\(anniversaryYears)" }
+            return "elapsed.\(daysBefore)"
+        }
+    }
 }
 
 @MainActor
@@ -39,23 +51,17 @@ public final class CountdownLibrary {
         events.sorted { lhs, rhs in
             let left = reading(for: lhs, now: now, calendar: calendar)
             let right = reading(for: rhs, now: now, calendar: calendar)
-            func rank(_ phase: CountdownPhase) -> Int {
-                switch phase {
-                case .today: 0
-                case .upcoming: 1
-                case .past: 2
-                }
-            }
-            let leftRank = rank(left.phase)
-            let rightRank = rank(right.phase)
+            let leftRank = Self.listRank(kind: lhs.kind, phase: left.phase)
+            let rightRank = Self.listRank(kind: rhs.kind, phase: right.phase)
             if leftRank != rightRank { return leftRank < rightRank }
             return left.days < right.days
         }
     }
 
     public func activeCount(now: Date = .now, calendar: Calendar = .current) -> Int {
-        events.filter {
-            FeatureGate.countsTowardLimit(reading(for: $0, now: now, calendar: calendar).phase)
+        events.filter { event in
+            let reading = reading(for: event, now: now, calendar: calendar)
+            return FeatureGate.countsTowardLimit(kind: event.kind, phase: reading.phase)
         }.count
     }
 
@@ -175,6 +181,26 @@ public final class CountdownLibrary {
     public func notificationPlan(now: Date = .now, calendar: Calendar = .current, limit: Int = 60) -> [NotificationPlanItem] {
         var items: [NotificationPlanItem] = []
         for event in events {
+            if event.kind == .countUp {
+                let marks = FeatureGate.countUpMarks(custom: event.milestoneList, isUnlocked: isUnlocked)
+                let fires = CountdownMath.countUpMilestoneFires(
+                    start: event.scheduledDate,
+                    now: now,
+                    dayMarks: marks,
+                    calendar: calendar
+                )
+                for fire in fires {
+                    items.append(NotificationPlanItem(
+                        eventID: event.id,
+                        name: event.name,
+                        daysBefore: fire.elapsedDays,
+                        fireAt: fire.fireAt,
+                        kind: .countUp,
+                        anniversaryYears: fire.anniversaryYears
+                    ))
+                }
+                continue
+            }
             let reading = reading(for: event, now: now, calendar: calendar)
             guard reading.phase != .past else { continue }
             let milestones = FeatureGate.milestones(custom: event.milestoneList, isUnlocked: isUnlocked)
@@ -189,15 +215,20 @@ public final class CountdownLibrary {
                     eventID: event.id,
                     name: event.name,
                     daysBefore: fire.daysBefore,
-                    fireAt: fire.fireAt
+                    fireAt: fire.fireAt,
+                    kind: .countdown
                 ))
             }
         }
         return Array(items.sorted { $0.fireAt < $1.fireAt }.prefix(limit))
     }
 
+    /// Symbol that marks the seeded count-up, including after a language change.
+    public static let demoCountUpSymbol = "emoji:🚭"
+
+    /// Replaces the store with the screenshot set. A later `-demoData` launch must not keep a `-demoCountUpOnly` store.
     public func seedDemoIfEmpty(now: Date = .now, calendar: Calendar = .current) {
-        guard events.isEmpty else { return }
+        clearEvents()
         let soon = now.addingTimeInterval(6 * 60 * 60)
         insertDemo(
             name: L10n.demoSoon,
@@ -274,19 +305,45 @@ public final class CountdownLibrary {
             titles: [],
             calendar: calendar
         )
+        insertCountUpDemo(now: now, calendar: calendar)
         settings.didCompleteOnboarding = true
         commit()
     }
 
+    /// Replaces every event with the single free-tier count-up used for screenshots.
+    public func seedCountUpOnly(now: Date = .now, calendar: Calendar = .current) {
+        clearEvents()
+        insertCountUpDemo(now: now, calendar: calendar)
+        settings.didCompleteOnboarding = true
+        commit()
+    }
+
+    private func clearEvents() {
+        for event in events {
+            PhotoStore.remove(relativePath: event.photoRelativePath)
+            context.delete(event)
+        }
+    }
+
+    private func insertCountUpDemo(now: Date, calendar: Calendar) {
+        let start = calendar.date(byAdding: .day, value: -12, to: calendar.startOfDay(for: now)) ?? now
+        insertDemo(
+            name: L10n.demoCountUp,
+            date: start,
+            hasTime: false,
+            symbol: Self.demoCountUpSymbol,
+            palette: "forest",
+            recurrence: .none,
+            createdAt: start,
+            titles: [],
+            calendar: calendar,
+            kind: .countUp
+        )
+    }
+
     /// Rewrites the seeded names in the current language. Demo rows are recognized by their symbol.
     public func localizeDemoNames() {
-        let names = [
-            "emoji:🩺": L10n.demoSoon,
-            "emoji:🎓": L10n.demoGraduation,
-            "emoji:✈️": L10n.demoTrip,
-            "emoji:🎂": L10n.demoBirthday,
-            "emoji:🎆": L10n.demoPast
-        ]
+        let names = Self.demoSymbols
         let checklist = [L10n.demoPassport, L10n.demoBags, L10n.demoTickets]
         var changed = false
         for event in events {
@@ -330,6 +387,7 @@ public final class CountdownLibrary {
                     symbolRaw: event.symbolRaw,
                     paletteID: event.paletteID,
                     recurrenceRaw: event.recurrenceRaw,
+                    kindRaw: event.kindRaw,
                     createdAt: event.createdAt,
                     customMilestonesRaw: event.customMilestonesRaw,
                     celebratedKey: event.celebratedKey,
@@ -370,6 +428,7 @@ public final class CountdownLibrary {
                 symbolRaw: payload.symbolRaw,
                 paletteID: payload.paletteID,
                 recurrenceRaw: payload.recurrenceRaw,
+                kindRaw: payload.kindRaw,
                 createdAt: payload.createdAt,
                 customMilestonesRaw: payload.customMilestonesRaw,
                 photoRelativePath: nil,
@@ -409,9 +468,30 @@ public final class CountdownLibrary {
         )
     }
 
+    /// Today, then the next countdown, then count-up streaks, then finished countdowns.
+    private static func listRank(kind: EventKind, phase: CountdownPhase) -> Int {
+        if kind == .countUp { return 2 }
+        switch phase {
+        case .today: return 0
+        case .upcoming: return 1
+        case .past: return 3
+        }
+    }
+
     public static func dayKey(_ date: Date, calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+    }
+
+    private static var demoSymbols: [String: String] {
+        [
+            "emoji:🩺": L10n.demoSoon,
+            "emoji:🎓": L10n.demoGraduation,
+            "emoji:✈️": L10n.demoTrip,
+            "emoji:🎂": L10n.demoBirthday,
+            "emoji:🎆": L10n.demoPast,
+            demoCountUpSymbol: L10n.demoCountUp
+        ]
     }
 
     /// Places `createdAt` so a one-off wait is `progress` of the way to `target`.
@@ -430,7 +510,8 @@ public final class CountdownLibrary {
         recurrence: Recurrence,
         createdAt: Date,
         titles: [String],
-        calendar: Calendar
+        calendar: Calendar,
+        kind: EventKind = .countdown
     ) {
         let draft = EventDraft(
             name: name,
@@ -439,7 +520,8 @@ public final class CountdownLibrary {
             symbolRaw: symbol,
             paletteID: palette,
             recurrence: recurrence,
-            checklistTitles: titles
+            checklistTitles: titles,
+            kind: kind
         )
         let event = makeEvent(id: UUID(), draft: draft, createdAt: createdAt, calendar: calendar, name: name)
         context.insert(event)
@@ -447,40 +529,54 @@ public final class CountdownLibrary {
     }
 
     private func makeEvent(id: UUID, draft: EventDraft, createdAt: Date, calendar: Calendar, name: String) -> CountdownEvent {
-        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: draft.scheduledDate)
+        let stored = Self.storedSchedule(draft, calendar: calendar)
+        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: stored.date)
         let milestones = isUnlocked ? FeatureGate.sanitize(draft.milestones ?? []) : []
         return CountdownEvent(
             id: id,
             name: name,
-            scheduledDate: draft.scheduledDate,
-            hasTime: draft.hasTime,
+            scheduledDate: stored.date,
+            hasTime: stored.hasTime,
             month: parts.month ?? 1,
             day: parts.day ?? 1,
-            hour: draft.hasTime ? (parts.hour ?? 0) : 0,
-            minute: draft.hasTime ? (parts.minute ?? 0) : 0,
-            anchorYear: parts.year ?? calendar.component(.year, from: draft.scheduledDate),
+            hour: stored.hasTime ? (parts.hour ?? 0) : 0,
+            minute: stored.hasTime ? (parts.minute ?? 0) : 0,
+            anchorYear: parts.year ?? calendar.component(.year, from: stored.date),
             symbolRaw: draft.symbolRaw,
             paletteID: draft.paletteID,
-            recurrenceRaw: draft.recurrence.rawValue,
+            recurrenceRaw: stored.recurrence.rawValue,
+            kindRaw: draft.kind.rawValue,
             createdAt: createdAt,
             customMilestonesRaw: milestones.isEmpty ? nil : milestones.map(String.init).joined(separator: ","),
             photoRelativePath: isUnlocked ? draft.photoRelativePath : nil
         )
     }
 
+    /// Count-up starts on a calendar day that is today or earlier, without a clock time or a repeat rule.
+    private static func storedSchedule(_ draft: EventDraft, calendar: Calendar) -> (date: Date, hasTime: Bool, recurrence: Recurrence) {
+        guard draft.kind == .countUp else {
+            return (draft.scheduledDate, draft.hasTime, draft.recurrence)
+        }
+        let today = calendar.startOfDay(for: .now)
+        let chosen = calendar.startOfDay(for: draft.scheduledDate)
+        return (min(chosen, today), false, .none)
+    }
+
     private func apply(_ draft: EventDraft, to event: CountdownEvent, calendar: Calendar, name: String) {
-        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: draft.scheduledDate)
+        let stored = Self.storedSchedule(draft, calendar: calendar)
+        let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: stored.date)
         event.name = name
-        event.scheduledDate = draft.scheduledDate
-        event.hasTime = draft.hasTime
+        event.scheduledDate = stored.date
+        event.hasTime = stored.hasTime
         event.month = parts.month ?? 1
         event.day = parts.day ?? 1
-        event.hour = draft.hasTime ? (parts.hour ?? 0) : 0
-        event.minute = draft.hasTime ? (parts.minute ?? 0) : 0
+        event.hour = stored.hasTime ? (parts.hour ?? 0) : 0
+        event.minute = stored.hasTime ? (parts.minute ?? 0) : 0
         event.anchorYear = parts.year ?? event.anchorYear
         event.symbolRaw = draft.symbolRaw
         event.paletteID = draft.paletteID
-        event.recurrenceRaw = draft.recurrence.rawValue
+        event.recurrenceRaw = stored.recurrence.rawValue
+        event.kindRaw = draft.kind.rawValue
         if isUnlocked {
             let milestones = FeatureGate.sanitize(draft.milestones ?? [])
             event.customMilestonesRaw = milestones.isEmpty ? nil : milestones.map(String.init).joined(separator: ",")
@@ -548,6 +644,7 @@ public final class CountdownLibrary {
                     minute: event.minute,
                     anchorYear: event.anchorYear,
                     recurrenceRaw: event.recurrenceRaw,
+                    kindRaw: event.kindRaw,
                     photoRelativePath: event.photoRelativePath,
                     checklistDone: event.checklist.filter(\.isDone).count,
                     checklistTotal: event.checklist.count

@@ -34,7 +34,9 @@ struct EventListView: View {
 
     private var list: some View {
         let events = library.sortedEvents()
-        let hero = events.first { library.reading(for: $0).phase != .past }
+        let hero = events.first { event in
+            event.kind == .countUp || library.reading(for: event).phase != .past
+        }
         return ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
                 if library.usingMemoryStore {
@@ -54,7 +56,7 @@ struct EventListView: View {
                     .frame(maxWidth: .infinity, minHeight: 420)
                 } else {
                     if let hero {
-                        sectionHeader(L10n.listNext)
+                        sectionHeader(hero.kind == .countUp ? L10n.countUpSection : L10n.listNext)
                         NavigationLink(value: hero.id) {
                             heroCard(hero)
                         }
@@ -63,6 +65,7 @@ struct EventListView: View {
                     }
                     section(.today, title: L10n.sectionToday, events: events, skipping: hero?.id)
                     section(.upcoming, title: L10n.sectionUpcoming, events: events, skipping: hero?.id)
+                    countUpSection(events: events, skipping: hero?.id)
                     section(.past, title: L10n.sectionPast, events: events, skipping: hero?.id)
                 }
             }
@@ -84,10 +87,25 @@ struct EventListView: View {
     @ViewBuilder
     private func section(_ phase: CountdownPhase, title: String, events: [CountdownEvent], skipping skipped: UUID?) -> some View {
         let rows = events.filter { event in
-            event.id != skipped && library.reading(for: event).phase == phase
+            event.id != skipped && event.kind == .countdown && library.reading(for: event).phase == phase
         }
         if !rows.isEmpty {
             sectionHeader(title)
+            ForEach(rows, id: \.id) { event in
+                NavigationLink(value: event.id) {
+                    compactCard(event)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("event.row")
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func countUpSection(events: [CountdownEvent], skipping skipped: UUID?) -> some View {
+        let rows = events.filter { $0.kind == .countUp && $0.id != skipped }
+        if !rows.isEmpty {
+            sectionHeader(L10n.countUpSection)
             ForEach(rows, id: \.id) { event in
                 NavigationLink(value: event.id) {
                     compactCard(event)
@@ -126,6 +144,13 @@ struct EventListView: View {
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
+                if !presentation.sinceLine.isEmpty {
+                    Text(presentation.sinceLine)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                }
             }
             Spacer(minLength: 0)
             ProgressRing(progress: reading.progress, color: palette.color, lineWidth: 8)
@@ -143,7 +168,7 @@ struct EventListView: View {
         }
         .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(event.name), \(presentation.countLine)")
+        .accessibilityLabel(accessibilityLine(event.name, presentation))
     }
 
     private func compactCard(_ event: CountdownEvent) -> some View {
@@ -184,7 +209,12 @@ struct EventListView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(event.name), \(presentation.countLine)")
+        .accessibilityLabel(accessibilityLine(event.name, presentation))
+    }
+
+    private func accessibilityLine(_ name: String, _ presentation: CountdownPresentation) -> String {
+        if presentation.kind == .countUp { return presentation.phrase }
+        return "\(name), \(presentation.countLine)"
     }
 
     /// Big digits plus a short unit. Clock readouts stay one labeled string so the minutes are not dropped.

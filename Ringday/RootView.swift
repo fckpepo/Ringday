@@ -8,7 +8,7 @@ struct RootView: View {
     @State private var tab = LaunchFlags.tab ?? (LaunchFlags.screen == "settings" ? 1 : 0)
     @State private var path: [UUID] = []
     @State private var showEditor = LaunchFlags.screen == "editor"
-    @State private var paywall: PaywallReason? = LaunchFlags.screen == "paywall" ? .screenshot : nil
+    @State private var paywall: PaywallReason? = LaunchFlags.showsLimitPaywall ? .limit : nil
     @State private var showImporter = false
 
     private var highlightShare: Bool { LaunchFlags.screen == "share" }
@@ -101,7 +101,12 @@ struct RootView: View {
 
     private func routeLaunchScreen() {
         switch LaunchFlags.screen {
-        case "detail", "share":
+        case "detail":
+            let preferred = library.sortedEvents().first { $0.kind == .countUp } ?? library.sortedEvents().first
+            if let id = preferred?.id {
+                path = [id]
+            }
+        case "share":
             if let id = library.sortedEvents().first?.id {
                 path = [id]
             }

@@ -12,7 +12,7 @@ struct CountdownLiveActivityWidget: Widget {
                 paletteID: context.attributes.paletteID,
                 headline: headline(context.state),
                 target: context.state.target,
-                showsTimer: ActivityCopy.showsTimer(
+                showsTimer: context.state.headlineText.isEmpty && ActivityCopy.showsTimer(
                     phase: context.state.phase,
                     hours: context.state.hours,
                     minutes: context.state.minutes
@@ -51,7 +51,8 @@ struct CountdownLiveActivityWidget: Widget {
     }
 
     private func headline(_ state: CountdownActivityAttributes.ContentState) -> String {
-        ActivityCopy.headline(
+        if !state.headlineText.isEmpty { return state.headlineText }
+        return ActivityCopy.headline(
             phase: state.phase,
             days: state.days,
             hours: state.hours,

@@ -22,7 +22,8 @@ struct EventEditorView: View {
     @Binding var paywall: PaywallReason?
 
     @State private var name = ""
-    @State private var date = Calendar.current.date(byAdding: .day, value: 30, to: .now) ?? .now
+    @State private var kind: EventKind = LaunchFlags.editorKind ?? .countdown
+    @State private var date = EventEditorView.initialDate
     @State private var includeTime = false
     @State private var symbolRaw = "emoji:✨"
     @State private var emoji = "✨"
@@ -40,12 +41,24 @@ struct EventEditorView: View {
     var body: some View {
         Form {
             Section {
-                TextField(L10n.namePlaceholder, text: $name)
+                Picker(L10n.kindLabel, selection: $kind) {
+                    ForEach(EventKind.allCases) { item in
+                        Text(L10n.kindName(item)).tag(item)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("event.kind")
+                TextField(kind == .countUp ? L10n.countUpNamePlaceholder() : L10n.namePlaceholder, text: $name)
                     .accessibilityIdentifier("event.name")
-                DatePicker(L10n.date, selection: $date, displayedComponents: includeTime ? [.date, .hourAndMinute] : [.date])
-                    .accessibilityIdentifier("event.date")
-                Toggle(L10n.includeTime, isOn: $includeTime)
-                    .accessibilityIdentifier("event.time")
+                if kind == .countUp {
+                    DatePicker(L10n.startDate, selection: countUpDate, in: ...Date.now, displayedComponents: .date)
+                        .accessibilityIdentifier("event.date")
+                } else {
+                    DatePicker(L10n.date, selection: $date, displayedComponents: includeTime ? [.date, .hourAndMinute] : [.date])
+                        .accessibilityIdentifier("event.date")
+                    Toggle(L10n.includeTime, isOn: $includeTime)
+                        .accessibilityIdentifier("event.time")
+                }
             }
 
             Section(L10n.symbol) {
@@ -105,7 +118,8 @@ struct EventEditorView: View {
                 }
             }
 
-            Section(L10n.recurrence) {
+            if kind == .countdown {
+                Section(L10n.recurrence) {
                 ForEach(Recurrence.allCases) { option in
                     Button {
                         recurrence = option
@@ -120,6 +134,7 @@ struct EventEditorView: View {
                         }
                     }
                     .accessibilityIdentifier("recurrence.\(option.rawValue)")
+                }
                 }
             }
 
@@ -148,13 +163,23 @@ struct EventEditorView: View {
             Section(L10n.milestones) {
                 if entitlements.hasAccess {
                     ForEach(milestones, id: \.self) { day in
-                        Text(L10n.daysBefore(day))
+                        Text(kind == .countUp ? L10n.countUpElapsed(day) : L10n.daysBefore(day))
                     }
                     .onDelete { milestones.remove(atOffsets: $0) }
                     HStack {
-                        TextField(L10n.milestonesPlaceholder, text: $milestoneDraft)
+                        TextField(kind == .countUp ? L10n.milestonesAfter : L10n.milestonesPlaceholder, text: $milestoneDraft)
                             .keyboardType(.numberPad)
                         Button(L10n.milestonesAdd) { addMilestone() }
+                    }
+                    .accessibilityIdentifier("milestone.custom")
+                } else if kind == .countUp {
+                    ForEach(FeatureGate.countUpMilestones, id: \.self) { day in
+                        Text(L10n.countUpElapsed(day))
+                    }
+                    Button {
+                        paywall = .milestones
+                    } label: {
+                        Label(L10n.milestonesLocked, systemImage: "lock.fill")
                     }
                     .accessibilityIdentifier("milestone.custom")
                 } else {
@@ -167,6 +192,11 @@ struct EventEditorView: View {
                         Label(L10n.milestonesLocked, systemImage: "lock.fill")
                     }
                     .accessibilityIdentifier("milestone.custom")
+                }
+                if kind == .countUp {
+                    Text(L10n.countUpMilestoneNote)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
             }
 
@@ -216,6 +246,14 @@ struct EventEditorView: View {
             }
         }
         .onAppear(perform: load)
+        .onChange(of: kind) { _, newKind in
+            guard newKind == .countUp else { return }
+            let calendar = Calendar.current
+            let today = calendar.startOfDay(for: .now)
+            date = min(calendar.startOfDay(for: date), today)
+            includeTime = false
+            recurrence = .none
+        }
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
             Task { await loadPhoto(item) }
@@ -228,11 +266,31 @@ struct EventEditorView: View {
         }
     }
 
+    /// New events open 30 days out. `-editorKind countUp` opens on today.
+    private static var initialDate: Date {
+        if LaunchFlags.editorKind == .countUp {
+            return Calendar.current.startOfDay(for: .now)
+        }
+        return Calendar.current.date(byAdding: .day, value: 30, to: .now) ?? .now
+    }
+
+    private var countUpDate: Binding<Date> {
+        Binding(
+            get: {
+                let calendar = Calendar.current
+                let today = calendar.startOfDay(for: .now)
+                return min(calendar.startOfDay(for: date), today)
+            },
+            set: { date = $0 }
+        )
+    }
+
     private func load() {
         guard let eventID, let event = library.event(id: eventID) else { return }
         name = event.name
+        kind = event.kind
         date = event.scheduledDate
-        includeTime = event.hasTime
+        includeTime = event.hasTime && event.kind == .countdown
         symbolRaw = event.symbolRaw
         if case .emoji(let value) = event.symbol { emoji = value }
         paletteID = event.paletteID
@@ -252,13 +310,14 @@ struct EventEditorView: View {
         let draft = EventDraft(
             name: name,
             scheduledDate: date,
-            hasTime: includeTime,
+            hasTime: kind == .countUp ? false : includeTime,
             symbolRaw: symbolRaw,
             paletteID: paletteID,
-            recurrence: recurrence,
+            recurrence: kind == .countUp ? .none : recurrence,
             milestones: entitlements.hasAccess ? milestones : nil,
             checklistTitles: entitlements.hasAccess ? checklist : [],
-            photoRelativePath: entitlements.hasAccess ? photoPath : nil
+            photoRelativePath: entitlements.hasAccess ? photoPath : nil,
+            kind: kind
         )
         let result: SaveResult
         if let eventID {

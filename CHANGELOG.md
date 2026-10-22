@@ -2,6 +2,21 @@
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.0] - 2026-10-22
+
+### Alterado
+
+- O plano grátis passa a incluir 1 item ativo. O segundo pede o desbloqueio. Eventos passados continuam de fora da conta. Uma contagem crescente ocupa essa vaga.
+
+### Adicionado
+
+- Contagem crescente. Cada item é regressivo ou crescente. Na crescente, a pessoa escolhe a data de início (hoje por padrão; pode ser no passado, não no futuro). O dia inicial mostra “Hoje”. Depois, “1 dia”, “2 dias”, e o nome entra na frase, como “3 dias sem fumar”. Onde cabe, a linha de baixo é a data de início, como “Desde 10 de out. de 2026”.
+- A conta usa o dia civil do fuso atual, então a virada do horário de verão não muda o número.
+- Aviso aos 7, 30, 100 e 365 dias, e no aniversário de cada ano.
+- A crescente aparece na lista, no detalhe, nos widgets, no Apple Watch, nas complicações, no card de compartilhamento e na Live Activity no dia de uma marca.
+- Itens já salvos continuam como contagem regressiva.
+- No Debug, `-demoData` inclui “sem fumar” há 12 dias. `-demoCountUpOnly` deixa só essa contagem no plano grátis. `-screen detail` abre a crescente. `-screen paywall` e `-screen addSecond` abrem o paywall do segundo item. `-editorKind countUp` abre o editor nesse modo.
+
 ## [0.4.0] - 2026-10-22
 
 ### Alterado

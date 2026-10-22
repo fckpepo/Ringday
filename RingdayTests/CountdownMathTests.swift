@@ -275,6 +275,155 @@ final class CountdownMathTests: XCTestCase {
         XCTAssertTrue(onTheDay.showsLiveActivity)
     }
 
+    func testCountUpElapsedDaysAreCalendarDays() {
+        let sao = calendar("America/Sao_Paulo")
+        let today = civil(2026, 6, 20, 15, 0, calendar: sao)
+        XCTAssertEqual(CountdownMath.elapsedDays(from: civil(2026, 6, 20, 0, 5, calendar: sao), to: today, calendar: sao), 0)
+        XCTAssertEqual(CountdownMath.elapsedDays(from: civil(2026, 6, 19, 23, 59, calendar: sao), to: today, calendar: sao), 1)
+        XCTAssertEqual(CountdownMath.elapsedDays(from: civil(2026, 6, 21, 0, 0, calendar: sao), to: today, calendar: sao), 0)
+
+        let late = civil(2026, 1, 15, 23, 50, calendar: utc)
+        XCTAssertEqual(CountdownMath.elapsedDays(from: late, to: civil(2026, 1, 15, 23, 59, calendar: utc), calendar: utc), 0)
+        XCTAssertEqual(CountdownMath.elapsedDays(from: late, to: civil(2026, 1, 16, 0, 10, calendar: utc), calendar: utc), 1)
+
+        XCTAssertEqual(
+            CountdownMath.elapsedDays(from: civil(2024, 2, 28, 23, 50, calendar: utc), to: civil(2024, 3, 1, 0, 10, calendar: utc), calendar: utc),
+            2
+        )
+        XCTAssertEqual(
+            CountdownMath.elapsedDays(from: civil(2024, 2, 29, 22, 0, calendar: utc), to: civil(2024, 3, 1, 0, 5, calendar: utc), calendar: utc),
+            1
+        )
+        XCTAssertEqual(
+            CountdownMath.elapsedDays(from: civil(2023, 2, 28, 23, 50, calendar: utc), to: civil(2023, 3, 1, 0, 10, calendar: utc), calendar: utc),
+            1
+        )
+    }
+
+    func testCountUpElapsedDaysIgnoreDST() {
+        let start = civil(2026, 3, 8, 1, 30, calendar: newYork)
+        let end = civil(2026, 3, 10, 1, 30, calendar: newYork)
+        let naive = Int(end.timeIntervalSince(start) / 86_400)
+        XCTAssertEqual(naive, 1)
+        XCTAssertEqual(CountdownMath.elapsedDays(from: start, to: end, calendar: newYork), 2)
+        XCTAssertEqual(
+            CountdownMath.elapsedDays(from: civil(2026, 3, 7, 23, 30, calendar: newYork), to: civil(2026, 3, 9, 1, 0, calendar: newYork), calendar: newYork),
+            2
+        )
+
+        let sao = calendar("America/Sao_Paulo")
+        let springStart = civil(2018, 11, 3, 23, 30, calendar: sao)
+        let springEnd = civil(2018, 11, 5, 10, 0, calendar: sao)
+        XCTAssertNotEqual(Int(springEnd.timeIntervalSince(springStart) / 86_400), 2)
+        XCTAssertEqual(CountdownMath.elapsedDays(from: springStart, to: springEnd, calendar: sao), 2)
+        XCTAssertEqual(
+            CountdownMath.elapsedDays(from: springStart, to: civil(2018, 11, 4, 3, 0, calendar: sao), calendar: sao),
+            1
+        )
+
+        let fallStart = civil(2019, 2, 16, 23, 30, calendar: sao)
+        let fallEnd = civil(2019, 2, 18, 8, 0, calendar: sao)
+        XCTAssertNotEqual(Int(fallEnd.timeIntervalSince(fallStart) / 86_400), 2)
+        XCTAssertEqual(CountdownMath.elapsedDays(from: fallStart, to: fallEnd, calendar: sao), 2)
+    }
+
+    func testCountUpMilestonesAndAnniversaries() {
+        let start = civil(2026, 1, 1, 23, 50, calendar: utc)
+        let early = civil(2026, 1, 1, 8, 0, calendar: utc)
+        let fires = CountdownMath.countUpMilestoneFires(start: start, now: early, calendar: utc, anniversaryLimit: 3)
+        XCTAssertEqual(fires.first?.elapsedDays, 7)
+        XCTAssertEqual(fires.first?.anniversaryYears, 0)
+        assertCivil(fires[0].fireAt, 2026, 1, 8, hour: 9, calendar: utc)
+        XCTAssertEqual(Array(fires.map(\.elapsedDays).prefix(4)), [7, 30, 100, 365])
+        XCTAssertTrue(fires.contains { $0.anniversaryYears == 1 })
+        let firstYear = fires.first { $0.anniversaryYears == 1 }
+        assertCivil(firstYear?.fireAt ?? .distantPast, 2027, 1, 1, hour: 9, calendar: utc)
+
+        let afterSeven = civil(2026, 1, 8, 10, 0, calendar: utc)
+        let later = CountdownMath.countUpMilestoneFires(start: start, now: afterSeven, calendar: utc, anniversaryLimit: 2)
+        XCTAssertFalse(later.contains { $0.elapsedDays == 7 && $0.anniversaryYears == 0 })
+        XCTAssertEqual(later.first?.elapsedDays, 30)
+
+        let beforeNine = civil(2026, 1, 8, 8, 0, calendar: utc)
+        let stillToday = CountdownMath.countUpMilestoneFires(start: start, now: beforeNine, calendar: utc, anniversaryLimit: 1)
+        XCTAssertEqual(stillToday.first?.elapsedDays, 7)
+
+        let leapStart = civil(2024, 2, 28, 23, 40, calendar: utc)
+        let leapFires = CountdownMath.countUpMilestoneFires(start: leapStart, now: leapStart, calendar: utc, anniversaryLimit: 4)
+        let day365 = leapFires.first { $0.elapsedDays == 365 && $0.anniversaryYears == 0 }
+        XCTAssertNotNil(day365)
+        assertCivil(day365?.fireAt ?? .distantPast, 2025, 2, 27, hour: 9, calendar: utc)
+        let yearOne = leapFires.first { $0.anniversaryYears == 1 }
+        assertCivil(yearOne?.fireAt ?? .distantPast, 2025, 2, 28, hour: 9, calendar: utc)
+
+        let newYear = civil(2025, 1, 1, 12, 0, calendar: utc)
+        let coinciding = CountdownMath.countUpMilestoneFires(start: newYear, now: newYear, calendar: utc, anniversaryLimit: 2)
+        let onAnniversary = coinciding.filter { date in
+            let parts = utc.dateComponents([.year, .month, .day], from: date.fireAt)
+            return parts.year == 2026 && parts.month == 1 && parts.day == 1
+        }
+        XCTAssertEqual(onAnniversary.count, 1)
+        XCTAssertEqual(onAnniversary.first?.anniversaryYears, 1)
+
+        let feb29 = civil(2024, 2, 29, 18, 0, calendar: utc)
+        let anniversary = CountdownMath.anniversaryDate(start: feb29, years: 1, calendar: utc)
+        assertCivil(anniversary, 2025, 2, 28, calendar: utc)
+        let leapAgain = CountdownMath.anniversaryDate(start: feb29, years: 4, calendar: utc)
+        assertCivil(leapAgain, 2028, 2, 29, calendar: utc)
+        XCTAssertEqual(CountdownMath.countUpAnniversaryYears(start: feb29, now: civil(2025, 2, 28, 15, 0, calendar: utc), calendar: utc), 1)
+        XCTAssertEqual(CountdownMath.countUpAnniversaryYears(start: feb29, now: civil(2025, 3, 1, 15, 0, calendar: utc), calendar: utc), 0)
+
+        let nyMark = CountdownMath.countUpMilestoneFires(
+            start: civil(2026, 3, 1, 23, 30, calendar: newYork),
+            now: civil(2026, 3, 1, 23, 40, calendar: newYork),
+            calendar: newYork,
+            anniversaryLimit: 1
+        )
+        assertCivil(nyMark[0].fireAt, 2026, 3, 8, hour: 9, calendar: newYork)
+
+        let sao = calendar("America/Sao_Paulo")
+        let saoMark = CountdownMath.countUpMilestoneFires(
+            start: civil(2018, 10, 28, 22, 0, calendar: sao),
+            now: civil(2018, 10, 28, 23, 0, calendar: sao),
+            calendar: sao,
+            anniversaryLimit: 1
+        )
+        assertCivil(saoMark[0].fireAt, 2018, 11, 4, hour: 9, calendar: sao)
+    }
+
+    func testCountUpReadingStartsAtZeroAndIgnoresRecurrence() {
+        let start = civil(2026, 4, 2, 23, 10, calendar: utc)
+        let sameDay = CountdownMath.countUpReading(start: start, now: civil(2026, 4, 2, 23, 40, calendar: utc), calendar: utc)
+        XCTAssertEqual(sameDay.days, 0)
+        XCTAssertEqual(sameDay.phase, .today)
+        XCTAssertFalse(sameDay.showsLiveActivity)
+
+        let input = CountdownInput(
+            scheduledDate: start,
+            createdAt: start,
+            hasTime: false,
+            month: 4,
+            day: 2,
+            hour: 0,
+            minute: 0,
+            anchorYear: 2026,
+            recurrence: .yearly,
+            kind: .countUp
+        )
+        let later = CountdownMath.reading(input: input, isUnlocked: false, now: civil(2026, 4, 9, 12, 0, calendar: utc), calendar: utc)
+        XCTAssertEqual(later.kind, .countUp)
+        XCTAssertEqual(later.days, 7)
+        XCTAssertTrue(later.showsLiveActivity)
+        XCTAssertEqual(later.phase, .upcoming)
+    }
+
+    private func calendar(_ identifier: String) -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: identifier)!
+        calendar.locale = Locale(identifier: "en_US_POSIX")
+        return calendar
+    }
+
     private func civil(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int, calendar: Calendar) -> Date {
         CountdownMath.civilDate(year: year, month: month, day: day, hour: hour, minute: minute, calendar: calendar)
     }

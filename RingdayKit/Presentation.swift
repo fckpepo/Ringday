@@ -16,6 +16,11 @@ public struct CountdownPresentation: Equatable, Sendable {
     public var showsToday: Bool
     public var progress: Double
     public var phase: CountdownPhase
+    /// Count-up sentence that uses the title as phrasing, such as "3 dias sem fumar".
+    public var phrase: String = ""
+    /// Count-up secondary line: the start date, such as "Desde 10 de out. de 2026".
+    public var sinceLine: String = ""
+    public var kind: EventKind = .countdown
 }
 
 public enum CountdownPresentationBuilder {
@@ -25,6 +30,9 @@ public enum CountdownPresentationBuilder {
         name: String,
         locale: Locale = .current
     ) -> CountdownPresentation {
+        if reading.kind == .countUp {
+            return countUp(reading: reading, name: name, locale: locale)
+        }
         if reading.usesClock {
             let hours = max(0, reading.hours)
             let minutes = max(0, reading.minutes)
@@ -82,6 +90,44 @@ public enum CountdownPresentationBuilder {
             showsToday: showsToday,
             progress: reading.progress,
             phase: reading.phase
+        )
+    }
+
+    private static func countUp(reading: CountdownReading, name: String, locale: Locale) -> CountdownPresentation {
+        if reading.days <= 0 {
+            let phrase = L10n.countUpPhraseToday(name, locale: locale)
+            let today = L10n.todayCompact(locale)
+            return CountdownPresentation(
+                kicker: today,
+                number: nil,
+                unit: "",
+                sentence: phrase,
+                countLine: today,
+                compactCount: today,
+                showsToday: true,
+                progress: reading.progress,
+                phase: reading.phase,
+                phrase: phrase,
+                sinceLine: "",
+                kind: .countUp
+            )
+        }
+        let since = L10n.countUpSinceDate(reading.target, locale: locale)
+        let elapsed = L10n.countUpElapsed(reading.days, locale: locale)
+        let phrase = L10n.countUpPhrase(reading.days, name: name, locale: locale)
+        return CountdownPresentation(
+            kicker: "",
+            number: reading.days,
+            unit: L10n.countUpUnit(reading.days, locale: locale),
+            sentence: phrase,
+            countLine: elapsed,
+            compactCount: elapsed,
+            showsToday: false,
+            progress: reading.progress,
+            phase: reading.phase,
+            phrase: phrase,
+            sinceLine: since,
+            kind: .countUp
         )
     }
 }

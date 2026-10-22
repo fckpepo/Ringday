@@ -31,6 +31,8 @@ public final class CountdownEvent {
     public var symbolRaw: String
     public var paletteID: String
     public var recurrenceRaw: String
+    /// Events saved before 0.5.0 have no kind. SwiftData fills this default, which is countdown.
+    public var kindRaw: String = EventKind.countdown.rawValue
     public var createdAt: Date
     public var customMilestonesRaw: String?
     public var photoRelativePath: String?
@@ -51,6 +53,7 @@ public final class CountdownEvent {
         symbolRaw: String,
         paletteID: String,
         recurrenceRaw: String,
+        kindRaw: String = EventKind.countdown.rawValue,
         createdAt: Date = .now,
         customMilestonesRaw: String? = nil,
         photoRelativePath: String? = nil,
@@ -69,6 +72,7 @@ public final class CountdownEvent {
         self.symbolRaw = symbolRaw
         self.paletteID = paletteID
         self.recurrenceRaw = recurrenceRaw
+        self.kindRaw = kindRaw
         self.createdAt = createdAt
         self.customMilestonesRaw = customMilestonesRaw
         self.photoRelativePath = photoRelativePath
@@ -79,6 +83,11 @@ public final class CountdownEvent {
     public var recurrence: Recurrence {
         get { Recurrence(rawValue: recurrenceRaw) ?? .none }
         set { recurrenceRaw = newValue.rawValue }
+    }
+
+    public var kind: EventKind {
+        get { EventKind(rawValue: kindRaw) ?? .countdown }
+        set { kindRaw = newValue.rawValue }
     }
 
     public var symbol: EventSymbol {
@@ -106,7 +115,8 @@ public final class CountdownEvent {
             hour: hour,
             minute: minute,
             anchorYear: anchorYear,
-            recurrence: recurrence
+            recurrence: recurrence,
+            kind: kind
         )
     }
 }
@@ -159,6 +169,7 @@ public struct EventDraft: Equatable, Sendable {
     public var milestones: [Int]?
     public var checklistTitles: [String]
     public var photoRelativePath: String?
+    public var kind: EventKind
 
     public init(
         name: String = "",
@@ -169,7 +180,8 @@ public struct EventDraft: Equatable, Sendable {
         recurrence: Recurrence = .none,
         milestones: [Int]? = nil,
         checklistTitles: [String] = [],
-        photoRelativePath: String? = nil
+        photoRelativePath: String? = nil,
+        kind: EventKind = .countdown
     ) {
         self.name = name
         self.scheduledDate = scheduledDate
@@ -180,6 +192,7 @@ public struct EventDraft: Equatable, Sendable {
         self.milestones = milestones
         self.checklistTitles = checklistTitles
         self.photoRelativePath = photoRelativePath
+        self.kind = kind
     }
 }
 

@@ -27,6 +27,8 @@ public enum AppGroup {
 
 public enum LaunchFlags {
     public static var demoData: Bool { flag("-demoData") }
+    /// One count-up, 12 days in, on the free tier. Replaces whatever is stored.
+    public static var demoCountUpOnly: Bool { flag("-demoCountUpOnly") }
     public static var unlocked: Bool { flag("-unlocked") }
     public static var skipOnboarding: Bool { flag("-skipOnboarding") }
     public static var forceOnboarding: Bool { flag("-onboarding") }
@@ -39,14 +41,28 @@ public enum LaunchFlags {
         #endif
     }
 
-    /// Screenshot routing: list, detail, editor, paywall, settings, onboarding, checklist, share, widgets.
-    /// The Watch app also accepts `watchgallery`.
+    /// Screenshot routing: list, detail, editor, paywall, addSecond, settings, onboarding, checklist, share, widgets.
+    /// `paywall` and `addSecond` open the paywall for a second free item. The Watch app also accepts `watchgallery`.
     public static var screen: String? {
         #if DEBUG
         value(after: "-screen")
         #else
         nil
         #endif
+    }
+
+    /// `countdown` or `countUp`. Used with `-screen editor`.
+    public static var editorKind: EventKind? {
+        #if DEBUG
+        value(after: "-editorKind").flatMap(EventKind.init(rawValue:))
+        #else
+        nil
+        #endif
+    }
+
+    /// `-screen paywall` and `-screen addSecond` show the free-tier limit.
+    public static var showsLimitPaywall: Bool {
+        screen == "paywall" || screen == "addSecond"
     }
 
     private static func flag(_ name: String) -> Bool {

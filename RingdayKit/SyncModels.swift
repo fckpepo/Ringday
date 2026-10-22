@@ -19,7 +19,7 @@ public struct ChecklistPayload: Equatable, Sendable, Codable {
     }
 }
 
-public struct EventPayload: Equatable, Sendable, Codable {
+public struct EventPayload: Equatable, Sendable, Encodable {
     public var id: UUID
     public var name: String
     public var scheduledDate: Date
@@ -32,6 +32,7 @@ public struct EventPayload: Equatable, Sendable, Codable {
     public var symbolRaw: String
     public var paletteID: String
     public var recurrenceRaw: String
+    public var kindRaw: String
     public var createdAt: Date
     public var customMilestonesRaw: String?
     public var celebratedKey: String?
@@ -50,6 +51,7 @@ public struct EventPayload: Equatable, Sendable, Codable {
         symbolRaw: String,
         paletteID: String,
         recurrenceRaw: String,
+        kindRaw: String = EventKind.countdown.rawValue,
         createdAt: Date,
         customMilestonesRaw: String?,
         celebratedKey: String?,
@@ -67,10 +69,62 @@ public struct EventPayload: Equatable, Sendable, Codable {
         self.symbolRaw = symbolRaw
         self.paletteID = paletteID
         self.recurrenceRaw = recurrenceRaw
+        self.kindRaw = kindRaw
         self.createdAt = createdAt
         self.customMilestonesRaw = customMilestonesRaw
         self.celebratedKey = celebratedKey
         self.checklist = checklist
+    }
+
+    public var kind: EventKind {
+        get { EventKind(rawValue: kindRaw) ?? .countdown }
+        set { kindRaw = newValue.rawValue }
+    }
+}
+
+extension EventPayload: Decodable {
+    /// Payloads from before 0.5.0 omit `kindRaw`. Those events are countdowns.
+    public init(from decoder: Decoder) throws {
+        let box = try Legacy(from: decoder)
+        self.init(
+            id: box.id,
+            name: box.name,
+            scheduledDate: box.scheduledDate,
+            hasTime: box.hasTime,
+            month: box.month,
+            day: box.day,
+            hour: box.hour,
+            minute: box.minute,
+            anchorYear: box.anchorYear,
+            symbolRaw: box.symbolRaw,
+            paletteID: box.paletteID,
+            recurrenceRaw: box.recurrenceRaw,
+            kindRaw: box.kindRaw ?? EventKind.countdown.rawValue,
+            createdAt: box.createdAt,
+            customMilestonesRaw: box.customMilestonesRaw,
+            celebratedKey: box.celebratedKey,
+            checklist: box.checklist
+        )
+    }
+
+    private struct Legacy: Decodable {
+        var id: UUID
+        var name: String
+        var scheduledDate: Date
+        var hasTime: Bool
+        var month: Int
+        var day: Int
+        var hour: Int
+        var minute: Int
+        var anchorYear: Int
+        var symbolRaw: String
+        var paletteID: String
+        var recurrenceRaw: String
+        var kindRaw: String?
+        var createdAt: Date
+        var customMilestonesRaw: String?
+        var celebratedKey: String?
+        var checklist: [ChecklistPayload]
     }
 }
 

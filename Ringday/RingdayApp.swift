@@ -12,7 +12,9 @@ struct RingdayApp: App {
         let library = database.library
         let entitlements = EntitlementStore()
         entitlements.forceUnlocked = LaunchFlags.unlocked
-        if LaunchFlags.demoData {
+        if LaunchFlags.demoCountUpOnly {
+            library.seedCountUpOnly()
+        } else if LaunchFlags.demoData {
             library.seedDemoIfEmpty()
             library.localizeDemoNames()
         }

@@ -85,7 +85,7 @@ struct WatchRootView: View {
                         .layoutPriority(1)
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(event.name), \(presentation.countLine)")
+                    .accessibilityLabel(presentation.kind == .countUp ? presentation.phrase : "\(event.name), \(presentation.countLine)")
                 }
                 .accessibilityIdentifier("watch.event")
             }
@@ -137,6 +137,15 @@ private struct WatchDetail: View {
             CountdownFace(model: library.faceModel(for: event), family: .watch)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .frame(minHeight: 64)
+            if event.kind == .countUp {
+                let presentation = library.faceModel(for: event).presentation
+                Text(presentation.sinceLine.isEmpty ? presentation.phrase : presentation.sinceLine)
+                    .font(.caption2)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+            }
+            if event.kind == .countdown {
             HStack(spacing: 4) {
                 ForEach(DisplayUnit.allCases) { unit in
                     Button {
@@ -159,6 +168,7 @@ private struct WatchDetail: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("unit.toggle")
             .accessibilityLabel(L10n.unitToggle)
+            }
             if entitlements.hasAccess, checklistLimit > 0 {
                 ForEach(event.checklistSorted.prefix(checklistLimit), id: \.id) { item in
                     Button {

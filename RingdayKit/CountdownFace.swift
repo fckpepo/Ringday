@@ -120,7 +120,7 @@ public struct CountdownFace: View {
         HStack(spacing: 4) {
             SymbolBadge(symbolRaw: model.symbolRaw, font: .headline)
                 .accessibilityHidden(true)
-            Text(presentation.compactCount)
+            Text(presentation.kind == .countUp ? presentation.phrase : presentation.compactCount)
                 .font(.headline)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -160,6 +160,12 @@ public struct CountdownFace: View {
                 Text(presentation.countLine)
                     .font(.caption)
                     .lineLimit(2)
+                if presentation.kind == .countUp, !presentation.sinceLine.isEmpty {
+                    Text(presentation.sinceLine)
+                        .font(.caption2)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                }
             }
             Spacer(minLength: 0)
         }
@@ -207,6 +213,12 @@ public struct CountdownFace: View {
                         .font(.caption)
                         .lineLimit(1)
                 }
+                if presentation.kind == .countUp {
+                    Text(model.name)
+                        .font(.caption)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -252,6 +264,12 @@ public struct CountdownFace: View {
                         Text(presentation.unit)
                             .font(.subheadline)
                             .lineLimit(1)
+                    }
+                    if presentation.kind == .countUp, !presentation.sinceLine.isEmpty {
+                        Text(presentation.sinceLine)
+                            .font(.caption)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.7)
                     }
                 }
             }
@@ -302,6 +320,12 @@ public struct CountdownFace: View {
                                 .font(.title3)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.5)
+                        }
+                        if presentation.kind == .countUp, !presentation.sinceLine.isEmpty {
+                            Text(presentation.sinceLine)
+                                .font(.subheadline)
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.7)
                         }
                     }
                 }

@@ -100,13 +100,19 @@ struct WidgetGalleryView: View {
 
     private var liveSection: some View {
         let model = liveModel
-        let headline = ActivityCopy.headline(
-            phase: model.presentation.phase,
-            days: model.presentation.showsToday ? 0 : (model.presentation.number ?? 0),
-            hours: model.presentation.timerTarget == nil ? 0 : (model.presentation.number ?? 0),
-            minutes: 0
-        )
-        let timer = model.presentation.timerTarget != nil
+        let countUp = model.presentation.kind == .countUp
+        let headline = countUp
+            ? model.presentation.compactCount
+            : ActivityCopy.headline(
+                phase: model.presentation.phase,
+                days: model.presentation.showsToday ? 0 : (model.presentation.number ?? 0),
+                hours: model.presentation.timerTarget == nil ? 0 : (model.presentation.number ?? 0),
+                minutes: 0
+            )
+        let timer = !countUp && model.presentation.timerTarget != nil
+        let lockHeadline = countUp
+            ? model.presentation.compactCount
+            : (model.presentation.showsToday ? L10n.todayKicker : (model.presentation.clockText ?? headline))
         return VStack(alignment: .leading, spacing: 12) {
             Text(L10n.galleryLive)
                 .font(.title2.bold())
@@ -115,7 +121,7 @@ struct WidgetGalleryView: View {
                     name: model.name,
                     symbolRaw: model.symbolRaw,
                     paletteID: model.paletteID,
-                    headline: model.presentation.showsToday ? L10n.todayKicker : (model.presentation.clockText ?? headline),
+                    headline: lockHeadline,
                     target: model.presentation.timerTarget ?? .now,
                     showsTimer: timer,
                     kind: .lock
@@ -126,7 +132,7 @@ struct WidgetGalleryView: View {
                     name: model.name,
                     symbolRaw: model.symbolRaw,
                     paletteID: model.paletteID,
-                    headline: model.presentation.clockText ?? headline,
+                    headline: countUp ? model.presentation.compactCount : (model.presentation.clockText ?? headline),
                     target: model.presentation.timerTarget ?? .now,
                     showsTimer: timer,
                     kind: .compact
@@ -137,7 +143,7 @@ struct WidgetGalleryView: View {
                     name: model.name,
                     symbolRaw: model.symbolRaw,
                     paletteID: model.paletteID,
-                    headline: model.presentation.clockText ?? headline,
+                    headline: countUp ? model.presentation.phrase : (model.presentation.clockText ?? headline),
                     target: model.presentation.timerTarget ?? .now,
                     showsTimer: timer,
                     kind: .expanded

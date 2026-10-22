@@ -6,10 +6,10 @@ final class FeatureGateTests: XCTestCase {
         XCTAssertTrue(FeatureGate.countsTowardLimit(.upcoming))
         XCTAssertTrue(FeatureGate.countsTowardLimit(.today))
         XCTAssertFalse(FeatureGate.countsTowardLimit(.past))
-        XCTAssertEqual(FeatureGate.freeEventLimit, 3)
-        XCTAssertTrue(FeatureGate.canCreate(activeCount: 2, isUnlocked: false))
-        XCTAssertFalse(FeatureGate.canCreate(activeCount: 3, isUnlocked: false))
-        XCTAssertTrue(FeatureGate.canCreate(activeCount: 3, isUnlocked: true))
+        XCTAssertEqual(FeatureGate.freeEventLimit, 1)
+        XCTAssertTrue(FeatureGate.canCreate(activeCount: 0, isUnlocked: false))
+        XCTAssertFalse(FeatureGate.canCreate(activeCount: 1, isUnlocked: false))
+        XCTAssertTrue(FeatureGate.canCreate(activeCount: 1, isUnlocked: true))
         XCTAssertTrue(FeatureGate.canCreate(activeCount: 40, isUnlocked: true))
     }
 
@@ -46,10 +46,24 @@ final class FeatureGateTests: XCTestCase {
         }
     }
 
+    func testSecondActiveItemIsBlockedAndCountUpCounts() {
+        XCTAssertEqual(FeatureGate.freeEventLimit, 1)
+        XCTAssertTrue(FeatureGate.canCreate(activeCount: 0, isUnlocked: false))
+        XCTAssertFalse(FeatureGate.canCreate(activeCount: 1, isUnlocked: false))
+        XCTAssertTrue(FeatureGate.canCreate(activeCount: 1, isUnlocked: true))
+        XCTAssertTrue(FeatureGate.canCreate(activeCount: 40, isUnlocked: true))
+        XCTAssertTrue(FeatureGate.countsTowardLimit(kind: .countUp, phase: .past))
+        XCTAssertTrue(FeatureGate.countsTowardLimit(kind: .countUp, phase: .today))
+        XCTAssertTrue(FeatureGate.countsTowardLimit(kind: .countUp, phase: .upcoming))
+        XCTAssertFalse(FeatureGate.countsTowardLimit(kind: .countdown, phase: .past))
+        XCTAssertTrue(FeatureGate.countsTowardLimit(kind: .countdown, phase: .today))
+        XCTAssertEqual(FeatureGate.countUpMilestones, [7, 30, 100, 365])
+    }
+
     func testFourthActiveCountdownAndListedFeatures() {
-        XCTAssertTrue(FeatureGate.canCreate(activeCount: 2, isUnlocked: false))
-        XCTAssertFalse(FeatureGate.canCreate(activeCount: 3, isUnlocked: false))
-        XCTAssertTrue(FeatureGate.canCreate(activeCount: 3, isUnlocked: true))
+        XCTAssertTrue(FeatureGate.canCreate(activeCount: 0, isUnlocked: false))
+        XCTAssertFalse(FeatureGate.canCreate(activeCount: 1, isUnlocked: false))
+        XCTAssertTrue(FeatureGate.canCreate(activeCount: 1, isUnlocked: true))
         XCTAssertFalse(FeatureGate.countsTowardLimit(.past))
         XCTAssertTrue(FeatureGate.countsTowardLimit(.today))
         XCTAssertTrue(FeatureGate.countsTowardLimit(.upcoming))
@@ -102,5 +116,220 @@ final class FeatureGateTests: XCTestCase {
         XCTAssertEqual(parts.year, 2025)
         XCTAssertEqual(parts.month, 2)
         XCTAssertEqual(parts.day, 28)
+    }
+
+    func testCountUpPhrasesUseCatalogPlurals() {
+        let pt = Locale(identifier: "pt-BR")
+        XCTAssertEqual(L10n.countUpElapsed(1, locale: pt), "1 dia")
+        XCTAssertEqual(L10n.countUpElapsed(2, locale: pt), "2 dias")
+        XCTAssertEqual(L10n.countUpUnit(1, locale: pt), "dia")
+        XCTAssertEqual(L10n.countUpUnit(2, locale: pt), "dias")
+        XCTAssertEqual(L10n.countUpPhrase(3, name: "sem fumar", locale: pt), "3 dias sem fumar")
+        XCTAssertEqual(L10n.countUpPhraseToday("sem fumar", locale: pt), "Hoje sem fumar")
+        XCTAssertEqual(L10n.countUpYearPhrase(1, name: "sem fumar", locale: pt), "1 ano sem fumar")
+        XCTAssertEqual(L10n.countUpYearPhrase(2, name: "sem fumar", locale: pt), "2 anos sem fumar")
+        XCTAssertEqual(L10n.countUpNotification(7, name: "sem fumar", locale: pt), "7 dias sem fumar.")
+        XCTAssertEqual(L10n.countUpYearNotification(1, name: "sem fumar", locale: pt), "1 ano sem fumar.")
+
+        let en = Locale(identifier: "en")
+        XCTAssertEqual(L10n.countUpElapsed(1, locale: en), "1 day")
+        XCTAssertEqual(L10n.countUpElapsed(2, locale: en), "2 days")
+        XCTAssertEqual(L10n.countUpPhrase(3, name: "smoke-free", locale: en), "3 days smoke-free")
+
+        let fr = Locale(identifier: "fr")
+        XCTAssertEqual(L10n.countUpElapsed(1, locale: fr), "1 jour")
+        XCTAssertEqual(L10n.countUpElapsed(2, locale: fr), "2 jours")
+        let de = Locale(identifier: "de")
+        XCTAssertEqual(L10n.countUpElapsed(1, locale: de), "1 Tag")
+        XCTAssertEqual(L10n.countUpElapsed(3, locale: de), "3 Tage")
+        XCTAssertEqual(L10n.countUpElapsed(3, locale: Locale(identifier: "zh-Hans")), "3天")
+        XCTAssertEqual(L10n.countUpElapsed(3, locale: Locale(identifier: "ja")), "3日")
+        XCTAssertEqual(L10n.countUpElapsed(1, locale: Locale(identifier: "es")), "1 día")
+        XCTAssertEqual(L10n.countUpElapsed(2, locale: Locale(identifier: "es")), "2 días")
+        assertCountUpSinceDate(on: 2026, 10, 10)
+        XCTAssertEqual(L10n.countUpNamePlaceholder(locale: pt), "Ex.: sem fumar")
+        XCTAssertEqual(L10n.countUpNamePlaceholder(locale: en), "Ex.: smoke-free")
+        XCTAssertEqual(L10n.countUpNamePlaceholder(locale: Locale(identifier: "es")), "Ej.: sin fumar")
+        XCTAssertEqual(L10n.countUpNamePlaceholder(locale: Locale(identifier: "zh-Hans")), "例如：戒烟")
+        XCTAssertEqual(L10n.countUpNamePlaceholder(locale: Locale(identifier: "ja")), "例：禁煙")
+        XCTAssertEqual(L10n.countUpNamePlaceholder(locale: Locale(identifier: "de")), "z. B. rauchfrei")
+        XCTAssertEqual(L10n.countUpNamePlaceholder(locale: Locale(identifier: "fr")), "p. ex. sans fumer")
+    }
+
+    func testLegacyPayloadsDefaultToCountdown() throws {
+        let event = WidgetEvent(
+            id: UUID(),
+            name: "Viagem",
+            symbolRaw: "emoji:✈️",
+            paletteID: "sunset",
+            scheduledDate: Date(timeIntervalSince1970: 1_700_000_000),
+            createdAt: Date(timeIntervalSince1970: 1_699_000_000),
+            hasTime: false,
+            month: 6,
+            day: 1,
+            hour: 0,
+            minute: 0,
+            anchorYear: 2026,
+            recurrenceRaw: Recurrence.none.rawValue,
+            kindRaw: EventKind.countUp.rawValue,
+            photoRelativePath: nil,
+            checklistDone: 0,
+            checklistTotal: 0
+        )
+        let decoded = try decodeWithoutKind(event)
+        XCTAssertEqual(decoded.kind, .countdown)
+
+        let payload = EventPayload(
+            id: event.id,
+            name: event.name,
+            scheduledDate: event.scheduledDate,
+            hasTime: false,
+            month: 6,
+            day: 1,
+            hour: 0,
+            minute: 0,
+            anchorYear: 2026,
+            symbolRaw: event.symbolRaw,
+            paletteID: event.paletteID,
+            recurrenceRaw: Recurrence.none.rawValue,
+            kindRaw: EventKind.countUp.rawValue,
+            createdAt: event.createdAt,
+            customMilestonesRaw: nil,
+            celebratedKey: nil,
+            checklist: []
+        )
+        var object = try jsonObject(payload)
+        object.removeValue(forKey: "kindRaw")
+        let payloadData = try JSONSerialization.data(withJSONObject: object)
+        let decoder = jsonDecoder()
+        let legacy = try decoder.decode(EventPayload.self, from: payloadData)
+        XCTAssertEqual(legacy.kind, .countdown)
+
+        let roundTrip = try decoder.decode(EventPayload.self, from: try jsonEncoder().encode(payload))
+        XCTAssertEqual(roundTrip.kind, .countUp)
+    }
+
+    @MainActor
+    func testCountUpConsumesTheSingleFreeSlot() throws {
+        let library = CountdownLibrary(container: try SharedDatabase.makeContainer(inMemory: true), usingMemoryStore: true)
+        let past = EventDraft(name: "Réveillon", scheduledDate: Date().addingTimeInterval(-20 * 86_400))
+        assertSaved(library.create(past))
+        XCTAssertEqual(library.activeCount(), 0)
+        XCTAssertEqual(library.events.first?.kind, .countdown)
+
+        let streak = EventDraft(name: "sem fumar", scheduledDate: Date().addingTimeInterval(-86_400), kind: .countUp)
+        assertSaved(library.create(streak))
+        XCTAssertEqual(library.activeCount(), 1)
+        XCTAssertEqual(library.events.first { $0.name == "sem fumar" }?.kind, .countUp)
+        XCTAssertFalse(library.canCreate())
+        XCTAssertEqual(
+            library.create(EventDraft(name: "Outra", scheduledDate: Date().addingTimeInterval(10 * 86_400))),
+            .needsUnlock
+        )
+
+        library.setUnlocked(true)
+        assertSaved(library.create(EventDraft(name: "Outra", scheduledDate: Date().addingTimeInterval(10 * 86_400))))
+        XCTAssertTrue(library.canCreate())
+    }
+
+    @MainActor
+    func testDemoDataIncludesTwelveDayCountUp() throws {
+        let library = CountdownLibrary(container: try SharedDatabase.makeContainer(inMemory: true), usingMemoryStore: true)
+        library.seedDemoIfEmpty()
+        XCTAssertEqual(library.events.count, 6)
+        let streak = try XCTUnwrap(library.events.first { $0.kind == .countUp })
+        XCTAssertEqual(streak.name, L10n.demoCountUp)
+        XCTAssertEqual(streak.symbolRaw, CountdownLibrary.demoCountUpSymbol)
+        XCTAssertEqual(library.reading(for: streak).days, 12)
+
+        library.delete(id: streak.id)
+        library.seedDemoIfEmpty()
+        XCTAssertEqual(library.events.filter { $0.kind == .countUp }.count, 1)
+        XCTAssertEqual(library.events.count, 6)
+    }
+
+    @MainActor
+    func testDemoCountUpOnlyFillsTheFreeSlot() throws {
+        let library = CountdownLibrary(container: try SharedDatabase.makeContainer(inMemory: true), usingMemoryStore: true)
+        library.seedDemoIfEmpty()
+        library.seedCountUpOnly()
+        XCTAssertEqual(library.events.count, 1)
+        library.seedDemoIfEmpty()
+        XCTAssertEqual(library.events.count, 6)
+        XCTAssertEqual(library.events.filter { $0.kind == .countUp }.count, 1)
+        library.seedCountUpOnly()
+        XCTAssertEqual(library.events.count, 1)
+        XCTAssertEqual(library.events.first?.kind, .countUp)
+        XCTAssertEqual(library.events.first?.name, L10n.demoCountUp)
+        XCTAssertEqual(library.activeCount(), 1)
+        XCTAssertFalse(library.isUnlocked)
+        XCTAssertFalse(library.canCreate())
+        XCTAssertEqual(
+            library.create(EventDraft(name: "Outra", scheduledDate: .now)),
+            .needsUnlock
+        )
+    }
+
+    private func assertCountUpSinceDate(on year: Int, _ month: Int, _ day: Int) {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let start = calendar.date(from: DateComponents(year: year, month: month, day: day))!
+        let later = calendar.date(byAdding: .day, value: 12, to: start)!
+        let reading = CountdownMath.countUpReading(start: start, now: later, calendar: calendar)
+        let pt = Locale(identifier: "pt-BR")
+        let presentation = CountdownPresentationBuilder.make(
+            reading: reading,
+            unit: .days,
+            name: "sem fumar",
+            locale: pt
+        )
+        XCTAssertEqual(presentation.phrase, "12 dias sem fumar")
+        XCTAssertFalse(presentation.sinceLine.contains("sem fumar"))
+        let formatted = reading.target.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(pt))
+        XCTAssertEqual(presentation.sinceLine, "Desde \(formatted)")
+
+        let expected: [(String, String)] = [
+            ("pt-BR", "Desde \(start.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(pt)))"),
+            ("en", "Since \(start.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(Locale(identifier: "en"))))"),
+            ("es", "Desde \(start.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(Locale(identifier: "es"))))"),
+            ("de", "Seit \(start.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(Locale(identifier: "de"))))"),
+            ("fr", "Depuis \(start.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(Locale(identifier: "fr"))))"),
+            ("zh-Hans", "自\(start.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(Locale(identifier: "zh-Hans"))))起"),
+            ("ja", "\(start.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(Locale(identifier: "ja"))))から")
+        ]
+        for (identifier, line) in expected {
+            XCTAssertEqual(L10n.countUpSinceDate(start, locale: Locale(identifier: identifier)), line, identifier)
+        }
+    }
+
+    private func assertSaved(_ result: SaveResult, file: StaticString = #filePath, line: UInt = #line) {
+        guard case .saved = result else {
+            XCTFail("expected saved, got \(result)", file: file, line: line)
+            return
+        }
+    }
+
+    private func decodeWithoutKind(_ event: WidgetEvent) throws -> WidgetEvent {
+        var object = try jsonObject(event)
+        object.removeValue(forKey: "kindRaw")
+        let data = try JSONSerialization.data(withJSONObject: object)
+        return try jsonDecoder().decode(WidgetEvent.self, from: data)
+    }
+
+    private func jsonObject<T: Encodable>(_ value: T) throws -> [String: Any] {
+        let data = try jsonEncoder().encode(value)
+        return try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+    }
+
+    private func jsonEncoder() -> JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .millisecondsSince1970
+        return encoder
+    }
+
+    private func jsonDecoder() -> JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .millisecondsSince1970
+        return decoder
     }
 }

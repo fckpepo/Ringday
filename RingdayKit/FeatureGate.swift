@@ -51,8 +51,10 @@ public enum Entitlement {
 }
 
 public enum FeatureGate {
-    public static let freeEventLimit = 3
+    public static let freeEventLimit = 1
     public static let defaultMilestones = [100, 50, 30, 7, 1, 0]
+    /// Elapsed-day marks for a count-up. Yearly anniversaries are scheduled beside these.
+    public static let countUpMilestones = [7, 30, 100, 365]
 
     public static func allows(_ feature: Feature, isUnlocked: Bool) -> Bool {
         Entitlement.allows(feature, isUnlocked: isUnlocked)
@@ -61,6 +63,19 @@ public enum FeatureGate {
     /// Past countdowns stay on the list and do not consume a free slot.
     public static func countsTowardLimit(_ phase: CountdownPhase) -> Bool {
         phase != .past
+    }
+
+    /// Count-up items always consume a free slot. A finished countdown does not.
+    public static func countsTowardLimit(kind: EventKind, phase: CountdownPhase) -> Bool {
+        kind == .countUp || countsTowardLimit(phase)
+    }
+
+    public static func countUpMarks(custom: [Int]?, isUnlocked: Bool) -> [Int] {
+        if allows(.customMilestones, isUnlocked: isUnlocked), let custom, !custom.isEmpty {
+            let cleaned = sanitize(custom).filter { $0 > 0 }
+            if !cleaned.isEmpty { return cleaned }
+        }
+        return countUpMilestones
     }
 
     public static func canCreate(activeCount: Int, isUnlocked: Bool) -> Bool {

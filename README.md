@@ -2,7 +2,7 @@
 
 Repositório: https://github.com/fckpepo/Ringday
 
-Ringday mostra quantos dias faltam para uma data — ou há quantos dias ela passou. O app de iPhone, o Apple Watch, os widgets e a Live Activity leem a mesma contagem. A interface segue o idioma do sistema: português (Brasil) é a língua base, com inglês, espanhol, chinês simplificado, japonês, alemão e francês.
+Ringday mostra quantos dias faltam para uma data, há quantos dias ela passou, ou há quantos dias uma contagem crescente está em andamento. O app de iPhone, o Apple Watch, os widgets e a Live Activity leem a mesma contagem. A interface segue o idioma do sistema: português (Brasil) é a língua base, com inglês, espanhol, chinês simplificado, japonês, alemão e francês.
 
 ## Metadados da App Store
 
@@ -12,7 +12,8 @@ Ringday mostra quantos dias faltam para uma data — ou há quantos dias ela pas
 ## O que o app faz
 
 - Contagem grande, com transição numérica e háptica. A unidade alterna entre dias, semanas e horas. No dia, o app diz “Hoje é o dia”, com confete.
-- Até 3 contagens ativas de graça. Eventos passados viram “Há X dias” e não ocupam essa vaga. Cores de uma paleta fixa, emoji ou SF Symbol.
+- Até 1 item ativo de graça, regressivo ou crescente. Eventos passados viram “Há X dias” e não ocupam essa vaga. Uma contagem crescente ocupa. Cores de uma paleta fixa, emoji ou SF Symbol.
+- Contagem crescente: a data de início é hoje ou um dia anterior. O dia inicial mostra “Hoje”. Depois, “1 dia”, “2 dias”, com o nome na frase (“3 dias sem fumar”). Onde cabe, a linha de baixo é a data de início (“Desde 10 de out. de 2026”). Avisos aos 7, 30, 100 e 365 dias, e no aniversário de cada ano.
 - Anel de progresso: quanto da espera já passou desde que a contagem foi criada. Numa repetição, o anel recomeça no ciclo atual.
 - Widget na Tela de Início (pequeno, médio e grande), na Tela Bloqueada (circular, retangular e inline) e no StandBy. Os estilos Clássico e Anel são grátis.
 - Sugestões no primeiro uso: Próxima viagem, Natal, Aniversário e Fim do ano. Um toque cria.
@@ -25,11 +26,11 @@ A repetição anual e mensal faz parte do plano grátis. 29 de fevereiro e o dia
 
 ## Grátis vs Pro
 
-A compra única é `io.mietto.ringday.pro`. O paywall só aparece num momento natural: a quarta contagem ativa, um estilo ou tema bloqueado, a lista de preparo, a Live Activity, alertas personalizados ou o widget Próximas. Não abre no lançamento. Não há iCloud nesta versão.
+A compra única é `io.mietto.ringday.pro`. O paywall só aparece num momento natural: o segundo item ativo, um estilo ou tema bloqueado, a lista de preparo, a Live Activity, alertas personalizados ou o widget Próximas. Não abre no lançamento. Não há iCloud nesta versão.
 
 | | Grátis | Pro |
 | --- | --- | --- |
-| Contagens ativas | Até 3 | Sem limite |
+| Itens ativos | Até 1 (regressiva ou crescente) | Sem limite |
 | Eventos passados | Sem limite | Sem limite |
 | Tamanhos de widget | Início, Tela Bloqueada e StandBy | Os mesmos |
 | Estilos de widget | Clássico e Anel | Também Mínimo, Foto e Grande |
@@ -87,14 +88,16 @@ xcodebuild -project Ringday.xcodeproj -scheme Ringday \
   CODE_SIGNING_ALLOWED=NO test
 ```
 
-No scheme, os argumentos `-demoData`, `-unlocked`, `-skipOnboarding` e `-onboarding` vêm desligados. Os quatro só valem em Debug.
+No scheme, os argumentos `-demoData`, `-demoCountUpOnly`, `-unlocked`, `-skipOnboarding` e `-onboarding` vêm desligados. Eles só valem em Debug.
 
-- `-demoData` cria cinco contagens no idioma do app: formatura em 72 dias, consulta nas próximas 6 horas, próxima viagem com lista de preparo (o anel começa perto de 60% da espera), aniversário da Ana em 29 de fevereiro (perto de 65% do ciclo atual) e Réveillon passado. Abrir de novo com a flag atualiza esses nomes se o idioma mudou.
+- `-demoData` recria as seis contagens no idioma do app, mesmo que já exista algo salvo: formatura em 72 dias, consulta nas próximas 6 horas, próxima viagem com lista de preparo (o anel começa perto de 60% da espera), aniversário da Ana em 29 de fevereiro (perto de 65% do ciclo atual), Réveillon passado e a contagem crescente “sem fumar”, iniciada há 12 dias.
+- `-demoCountUpOnly` apaga o que estiver salvo e deixa só essa contagem crescente, no plano grátis, com a vaga única ocupada.
 - `-unlocked` simula a compra.
 - `-skipOnboarding` pula as sugestões.
 - `-onboarding` força o primeiro uso.
 - `-tab 0` abre Contagens e `-tab 1` abre Ajustes.
-- `-screen` aceita `list`, `detail`, `editor`, `paywall`, `settings`, `onboarding`, `checklist`, `share` ou `widgets`. `share` abre o detalhe já na folha de compartilhar. `widgets` mostra a galeria dos widgets, da Live Activity e da Dynamic Island com os eventos de demonstração. No app do Watch, `-screen watchgallery` mostra as complicações.
+- `-editorKind countUp` (ou `countdown`) abre um evento novo já nesse modo. Use com `-screen editor`.
+- `-screen` aceita `list`, `detail`, `editor`, `paywall`, `addSecond`, `settings`, `onboarding`, `checklist`, `share` ou `widgets`. `detail` abre a contagem crescente quando ela existe. `paywall` e `addSecond` abrem o paywall do segundo item grátis, com o texto do limite de 1. `share` abre o detalhe já na folha de compartilhar. `widgets` mostra a galeria dos widgets, da Live Activity e da Dynamic Island com os eventos de demonstração. No app do Watch, `-screen watchgallery` mostra as complicações.
 
 A configuração StoreKit `Ringday.storekit` está ligada aos schemes Ringday e RingdayWatch. O produto não consumível é `io.mietto.ringday.pro`.
 

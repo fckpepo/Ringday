@@ -15,6 +15,9 @@ public enum L10n {
     public static var edit: String { t("event.edit", "Editar") }
     public static var name: String { t("editor.name", "Nome") }
     public static var namePlaceholder: String { t("editor.name.placeholder", "Ex.: Próxima viagem") }
+    public static func countUpNamePlaceholder(locale: Locale = .current) -> String {
+        t("editor.name.placeholder.countUp", "Ex.: sem fumar", locale: locale)
+    }
     public static var date: String { t("editor.date", "Data") }
     public static var time: String { t("editor.time", "Horário") }
     public static var includeTime: String { t("editor.time.include", "Incluir horário") }
@@ -110,7 +113,7 @@ public enum L10n {
     public static var pitchRecurrence: String { t("pay.pitch.recurrence", "Aniversários e contas que se renovam sozinhos.") }
     public static var pitchChecklist: String { t("pay.pitch.checklist", "Lista de preparo para cada evento.") }
     public static var pitchShare: String { t("pay.pitch.share", "Card de compartilhamento sem marca d'água.") }
-    public static var reasonLimit: String { t("pay.reason.limit", "Três contagens ativas fazem parte do app grátis. O desbloqueio tira o limite.") }
+    public static var reasonLimit: String { t("pay.reason.limit", "Uma contagem ativa, regressiva ou crescente, faz parte do app grátis. O desbloqueio tira o limite.") }
     public static var reasonStyle: String { t("pay.reason.style", "Este estilo faz parte do desbloqueio.") }
     public static var reasonUpcoming: String { t("pay.reason.upcoming", "O widget Próximas faz parte do desbloqueio.") }
     public static var reasonGeneric: String { t("pay.reason.generic", "Este recurso faz parte do desbloqueio.") }
@@ -136,7 +139,14 @@ public enum L10n {
     public static var about: String { t("set.about", "Sobre") }
     public static var version: String { t("set.version", "Versão") }
     public static var notifications: String { t("set.notifications", "Notificações") }
-    public static var notificationsFooter: String { t("set.notificationsFooter", "Avisos locais em 100, 50, 30, 7 e 1 dias, e no dia.") }
+    public static var notificationsFooter: String { t("set.notificationsFooter", "Avisos locais em 100, 50, 30, 7 e 1 dias, e no dia. Contagens crescentes avisam em 7, 30, 100 e 365 dias, e no aniversário.") }
+    public static var kindLabel: String { t("editor.kind", "Tipo") }
+    public static var kindCountdown: String { t("editor.kind.countdown", "Regressiva") }
+    public static var kindCountUp: String { t("editor.kind.countUp", "Crescente") }
+    public static var startDate: String { t("editor.date.start", "Data de início") }
+    public static var milestonesAfter: String { t("editor.milestones.placeholder.after", "Dias depois") }
+    public static var countUpMilestoneNote: String { t("editor.milestones.countUpNote", "Também no aniversário de cada ano.") }
+    public static var countUpSection: String { t("list.countup", "Em andamento") }
     public static var liveActivity: String { t("set.live", "Atividade ao vivo") }
     public static var liveFooter: String { t("set.liveFooter", "Nas últimas 24 horas e no dia, com o desbloqueio ativo.") }
     public static var calendarImport: String { t("set.calendarImport", "Importar do Calendário") }
@@ -159,6 +169,7 @@ public enum L10n {
     public static var demoPassport: String { t("demo.passport", "Passaporte") }
     public static var demoBags: String { t("demo.bags", "Malas") }
     public static var demoTickets: String { t("demo.tickets", "Passagens") }
+    public static var demoCountUp: String { t("demo.countup", "sem fumar") }
     public static var unitDays: String { t("unit.days.short", "Dias") }
     public static var unitWeeks: String { t("unit.weeks.short", "Semanas") }
     public static var unitHours: String { t("unit.hours.short", "Horas") }
@@ -223,6 +234,64 @@ public enum L10n {
         }
     }
 
+    public static func kindName(_ kind: EventKind) -> String {
+        switch kind {
+        case .countdown: kindCountdown
+        case .countUp: kindCountUp
+        }
+    }
+
+    public static func countUpElapsed(_ count: Int, locale: Locale = .current) -> String {
+        String(localized: "countup.elapsed \(count)", bundle: bundle(for: locale), locale: locale)
+    }
+
+    /// The unit word inside `countUpElapsed`, such as "dia" or "dias".
+    public static func countUpUnit(_ count: Int, locale: Locale = .current) -> String {
+        let full = countUpElapsed(count, locale: locale)
+        let digits = String(count)
+        guard let range = full.range(of: digits) else { return full }
+        let stripped = full.replacingCharacters(in: range, with: "").trimmingCharacters(in: .whitespaces)
+        return stripped.isEmpty ? full : stripped
+    }
+
+    public static func countUpPhrase(_ count: Int, name: String, locale: Locale = .current) -> String {
+        String(localized: "countup.phrase \(count) \(name)", bundle: bundle(for: locale), locale: locale)
+    }
+
+    public static func countUpPhraseToday(_ name: String, locale: Locale = .current) -> String {
+        String(format: t("countup.phrase.today", "Hoje %@", locale: locale), locale: locale, name)
+    }
+
+    /// Secondary line under a count-up phrase, such as "Desde 10 de out. de 2026".
+    public static func countUpSinceDate(_ date: Date, locale: Locale = .current) -> String {
+        let formatted = date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(locale))
+        return String(format: t("countup.sinceDate", "Desde %@", locale: locale), locale: locale, formatted)
+    }
+
+    public static func countUpYears(_ count: Int, locale: Locale = .current) -> String {
+        String(localized: "countup.years \(count)", bundle: bundle(for: locale), locale: locale)
+    }
+
+    public static func countUpYearPhrase(_ count: Int, name: String, locale: Locale = .current) -> String {
+        String(localized: "countup.year.phrase \(count) \(name)", bundle: bundle(for: locale), locale: locale)
+    }
+
+    public static func countUpNotification(_ count: Int, name: String, locale: Locale = .current) -> String {
+        String(localized: "countup.notif.phrase \(count) \(name)", bundle: bundle(for: locale), locale: locale)
+    }
+
+    public static func countUpYearNotification(_ count: Int, name: String, locale: Locale = .current) -> String {
+        String(localized: "countup.notif.year \(count) \(name)", bundle: bundle(for: locale), locale: locale)
+    }
+
+    public static func countUpNext(_ mark: String, locale: Locale = .current) -> String {
+        String(format: t("countup.next", "Próxima marca: %@", locale: locale), locale: locale, mark)
+    }
+
+    public static func countUpStarted(_ date: String, locale: Locale = .current) -> String {
+        String(format: t("countup.started", "Início em %@", locale: locale), locale: locale, date)
+    }
+
     public static func daysBefore(_ count: Int, locale: Locale = .current) -> String {
         if count == 0 { return todayKicker }
         let pattern = count == 1
@@ -247,7 +316,19 @@ public enum L10n {
         String(format: t("detail.wait", "%d%% da espera", locale: locale), locale: locale, percent)
     }
 
-    public static func notificationBody(daysBefore: Int, name: String, locale: Locale = .current) -> String {
+    public static func notificationBody(
+        daysBefore: Int,
+        name: String,
+        kind: EventKind = .countdown,
+        anniversaryYears: Int = 0,
+        locale: Locale = .current
+    ) -> String {
+        if kind == .countUp {
+            if anniversaryYears > 0 {
+                return countUpYearNotification(anniversaryYears, name: name, locale: locale)
+            }
+            return countUpNotification(max(daysBefore, 1), name: name, locale: locale)
+        }
         if daysBefore <= 0 {
             return String(format: t("notif.today", "Hoje é o dia: %@.", locale: locale), locale: locale, name)
         }

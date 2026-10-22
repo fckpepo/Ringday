@@ -22,13 +22,22 @@ enum LiveCountdown {
             await endAll()
             return
         }
+        let presentation = CountdownPresentationBuilder.make(reading: reading, unit: library.unit, name: event.name)
+        let headline: String
+        if event.kind == .countUp {
+            let years = CountdownMath.countUpAnniversaryYears(start: event.scheduledDate, now: .now, calendar: calendar)
+            headline = years > 0 ? L10n.countUpYears(years) : presentation.compactCount
+        } else {
+            headline = ""
+        }
         let state = CountdownActivityAttributes.ContentState(
             days: reading.days,
             hours: reading.hours,
             minutes: reading.minutes,
             phaseRaw: reading.phase.rawValue,
             target: reading.target,
-            name: event.name
+            name: event.name,
+            headlineText: headline
         )
         let endOfDay = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: reading.target))
         let content = ActivityContent(state: state, staleDate: endOfDay)
