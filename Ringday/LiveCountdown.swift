@@ -26,7 +26,13 @@ enum LiveCountdown {
         let headline: String
         if event.kind == .countUp {
             let years = CountdownMath.countUpAnniversaryYears(start: event.scheduledDate, now: .now, calendar: calendar)
-            headline = years > 0 ? L10n.countUpYears(years) : presentation.compactCount
+            if years > 0 {
+                headline = L10n.countUpYears(years)
+            } else if reading.days <= 0 {
+                headline = presentation.phrase
+            } else {
+                headline = presentation.compactCount
+            }
         } else {
             headline = ""
         }

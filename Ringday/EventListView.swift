@@ -213,7 +213,9 @@ struct EventListView: View {
     }
 
     private func accessibilityLine(_ name: String, _ presentation: CountdownPresentation) -> String {
-        if presentation.kind == .countUp { return presentation.phrase }
+        if presentation.kind == .countUp {
+            return presentation.showsToday ? "\(name), \(presentation.phrase)" : presentation.phrase
+        }
         return "\(name), \(presentation.countLine)"
     }
 

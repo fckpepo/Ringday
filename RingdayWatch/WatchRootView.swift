@@ -63,47 +63,72 @@ struct WatchRootView: View {
     }
 
     private var list: some View {
-        let events = library.sortedEvents()
+        let ordered = WatchLaunch.orderedEvents(
+            library.sortedEvents(),
+            isCountUp: { $0.kind == .countUp },
+            countUpFirst: LaunchFlags.watchCountUpFirst
+        )
+        let lead = ordered.prefix { $0.kind != .countUp }
+        let afterLead = ordered.dropFirst(lead.count)
+        let countUps = afterLead.prefix { $0.kind == .countUp }
+        let tail = afterLead.dropFirst(countUps.count)
         return List {
-            if events.isEmpty {
+            if ordered.isEmpty {
                 Text(L10n.widgetEmpty)
                     .font(.caption)
-            }
-            ForEach(events, id: \.id) { event in
-                let presentation = library.faceModel(for: event).presentation
-                let pair = watchCount(presentation)
-                NavigationLink {
-                    WatchDetail(eventID: event.id)
-                } label: {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(event.name)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        Spacer(minLength: 6)
-                        VStack(alignment: .trailing, spacing: 0) {
-                            Text(pair.primary)
-                                .font(.system(size: pair.primary.count > 4 ? 15 : 22, weight: .bold, design: .rounded))
-                                .monospacedDigit()
-                                .minimumScaleFactor(0.5)
-                                .lineLimit(1)
-                                .contentTransition(.numericText())
-                            if !pair.secondary.isEmpty {
-                                Text(pair.secondary)
-                                    .font(.system(size: 11, weight: .semibold))
-                                    .foregroundStyle(.secondary)
-                                    .lineLimit(1)
-                                    .minimumScaleFactor(0.7)
-                            }
-                        }
-                        .layoutPriority(1)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(presentation.kind == .countUp ? presentation.phrase : "\(event.name), \(presentation.countLine)")
+            } else {
+                ForEach(Array(lead), id: \.id) { event in
+                    eventRow(event)
                 }
-                .accessibilityIdentifier("watch.event")
+                if !countUps.isEmpty {
+                    Section(L10n.countUpSection) {
+                        ForEach(Array(countUps), id: \.id) { event in
+                            eventRow(event)
+                        }
+                    }
+                }
+                ForEach(Array(tail), id: \.id) { event in
+                    eventRow(event)
+                }
             }
         }
         .navigationTitle(L10n.appName)
+    }
+
+    private func eventRow(_ event: CountdownEvent) -> some View {
+        let presentation = library.faceModel(for: event).presentation
+        let pair = watchCount(presentation)
+        let label = presentation.kind == .countUp
+            ? (presentation.showsToday ? "\(event.name), \(presentation.phrase)" : presentation.phrase)
+            : "\(event.name), \(presentation.countLine)"
+        return NavigationLink {
+            WatchDetail(eventID: event.id)
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(event.name)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 6)
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(pair.primary)
+                        .font(.system(size: pair.primary.count > 4 ? 15 : 22, weight: .bold, design: .rounded))
+                        .monospacedDigit()
+                        .minimumScaleFactor(0.5)
+                        .lineLimit(1)
+                        .contentTransition(.numericText())
+                    if !pair.secondary.isEmpty {
+                        Text(pair.secondary)
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                }
+                .layoutPriority(1)
+            }
+        }
+        .accessibilityLabel(label)
+        .accessibilityIdentifier("watch.event")
     }
 
     private func watchCount(_ presentation: CountdownPresentation) -> (primary: String, secondary: String) {

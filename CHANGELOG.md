@@ -2,6 +2,18 @@
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.5.2] - 2026-10-22
+
+### Alterado
+
+- No dia em que a contagem crescente começa, a frase é “Começa hoje”, em vez de “Hoje sem fumar”. O número grande pode continuar “Hoje”. A frase nova vale para a lista e o VoiceOver, o detalhe, os widgets, o Apple Watch, as complicações, o card de compartilhamento e a Live Activity.
+- O editor de uma contagem crescente se chama “Nova contagem crescente” ao criar e “Editar contagem crescente” ao alterar.
+- Pôr do sol, Flor e Âmbar ficam mais escuros para o texto branco passar de 4,5:1. O teste de contraste cobre cada amostra com o texto branco.
+
+### Corrigido
+
+- No Apple Watch, a lista rola e cada linha expõe o identificador `watch.event` com um rótulo. As contagens crescentes ficam numa seção logo depois do próximo evento. Em Debug, `-watchCountUpFirst` coloca essas linhas no topo.
+
 ## [0.5.1] - 2026-10-22
 
 ### Alterado

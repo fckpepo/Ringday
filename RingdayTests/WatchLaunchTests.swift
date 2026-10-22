@@ -23,4 +23,22 @@ final class WatchLaunchTests: XCTestCase {
         XCTAssertFalse(WatchLaunch.needsDemoSeed(screen: nil, eventCount: 0, demoData: false, demoCountUpOnly: false))
         XCTAssertFalse(WatchLaunch.needsDemoSeed(screen: "", eventCount: 0, demoData: false, demoCountUpOnly: false))
     }
+
+    func testCountUpFollowsTheNextEventUnlessAskedToLead() {
+        XCTAssertFalse(LaunchFlags.watchCountUpFirst)
+        let events = ["soon", "trip", "streak", "past"]
+        let isStreak: (String) -> Bool = { $0 == "streak" }
+        XCTAssertEqual(
+            WatchLaunch.orderedEvents(events, isCountUp: isStreak, countUpFirst: false),
+            ["soon", "streak", "trip", "past"]
+        )
+        XCTAssertEqual(
+            WatchLaunch.orderedEvents(events, isCountUp: isStreak, countUpFirst: true),
+            ["streak", "soon", "trip", "past"]
+        )
+        XCTAssertEqual(
+            WatchLaunch.orderedEvents(["streak"], isCountUp: isStreak, countUpFirst: false),
+            ["streak"]
+        )
+    }
 }

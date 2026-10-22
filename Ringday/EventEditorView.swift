@@ -236,7 +236,7 @@ struct EventEditorView: View {
                 }
             }
         }
-        .navigationTitle(eventID == nil ? L10n.newEvent : L10n.editEvent)
+        .navigationTitle(editorTitle)
         .navigationBarTitleDisplayMode(.inline)
         .ringdayScrollToolbar()
         .toolbar {
@@ -268,6 +268,13 @@ struct EventEditorView: View {
             }
             .accessibilityIdentifier("event.delete.confirm")
         }
+    }
+
+    private var editorTitle: String {
+        if kind == .countUp {
+            return eventID == nil ? L10n.newCountUp : L10n.editCountUp
+        }
+        return eventID == nil ? L10n.newEvent : L10n.editEvent
     }
 
     /// New events open 30 days out. `-editorKind countUp` opens on today.

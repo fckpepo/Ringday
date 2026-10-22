@@ -107,8 +107,9 @@ struct WidgetGalleryView: View {
                 minutes: 0
             )
         let timer = !countUp && model.presentation.timerTarget != nil
+        let countUpStatus = model.presentation.showsToday ? model.presentation.phrase : model.presentation.compactCount
         let lockHeadline = countUp
-            ? model.presentation.compactCount
+            ? countUpStatus
             : (model.presentation.showsToday ? L10n.todayKicker : (model.presentation.clockText ?? headline))
         return VStack(alignment: .leading, spacing: 12) {
             Text(L10n.galleryLive)
@@ -129,7 +130,7 @@ struct WidgetGalleryView: View {
                     name: model.name,
                     symbolRaw: model.symbolRaw,
                     paletteID: model.paletteID,
-                    headline: countUp ? model.presentation.compactCount : (model.presentation.clockText ?? headline),
+                    headline: countUp ? countUpStatus : (model.presentation.clockText ?? headline),
                     target: model.presentation.timerTarget ?? .now,
                     showsTimer: timer,
                     kind: .compact

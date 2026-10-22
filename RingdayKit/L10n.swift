@@ -62,6 +62,8 @@ public enum L10n {
     public static var color: String { t("editor.color", "Cor") }
     public static var newEvent: String { t("editor.title.new", "Nova contagem") }
     public static var editEvent: String { t("editor.title.edit", "Editar") }
+    public static var newCountUp: String { t("editor.title.new.countUp", "Nova contagem crescente") }
+    public static var editCountUp: String { t("editor.title.edit.countUp", "Editar contagem crescente") }
     public static var recurrence: String { t("editor.recurrence", "Repetição") }
     public static var recurrenceNone: String { t("editor.recurrence.none", "Não repete") }
     public static var recurrenceYearly: String { t("editor.recurrence.yearly", "Todo ano") }
@@ -306,8 +308,9 @@ public enum L10n {
         return String(localized: "countup.phrase \(count) \(title)", bundle: bundle(for: locale), locale: locale)
     }
 
-    public static func countUpPhraseToday(_ name: String, locale: Locale = .current) -> String {
-        String(format: t("countup.phrase.today", "Hoje %@", locale: locale), locale: locale, phraseTitle(name))
+    /// Day 0 reads “Começa hoje”, not “Hoje sem fumar”. The big number stays “Hoje”.
+    public static func countUpPhraseToday(locale: Locale = .current) -> String {
+        t("countup.phrase.today", "Começa hoje", locale: locale)
     }
 
     /// Secondary line under a count-up phrase, such as "Desde 10 de out. de 2026".

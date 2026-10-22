@@ -29,6 +29,8 @@ public enum LaunchFlags {
     public static var demoData: Bool { flag("-demoData") }
     /// One count-up, 12 days in, on the free tier. Replaces whatever is stored.
     public static var demoCountUpOnly: Bool { flag("-demoCountUpOnly") }
+    /// Watch list leads with count-up rows so a short screen can reach them.
+    public static var watchCountUpFirst: Bool { flag("-watchCountUpFirst") }
     public static var unlocked: Bool { flag("-unlocked") }
     public static var skipOnboarding: Bool { flag("-skipOnboarding") }
     public static var forceOnboarding: Bool { flag("-onboarding") }
@@ -121,5 +123,15 @@ public enum WatchLaunch {
         if demoData || demoCountUpOnly { return false }
         guard screen(raw) != nil else { return false }
         return eventCount == 0
+    }
+
+    /// Count-up rows sit in their own run, just after the next countdown.
+    /// `countUpFirst` puts that run at the top for a short Watch screen.
+    public static func orderedEvents<T>(_ events: [T], isCountUp: (T) -> Bool, countUpFirst: Bool) -> [T] {
+        let countUps = events.filter(isCountUp)
+        let others = events.filter { !isCountUp($0) }
+        if countUpFirst { return countUps + others }
+        guard let next = others.first else { return countUps }
+        return [next] + countUps + Array(others.dropFirst())
     }
 }

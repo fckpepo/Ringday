@@ -95,7 +95,7 @@ public enum CountdownPresentationBuilder {
 
     private static func countUp(reading: CountdownReading, name: String, locale: Locale) -> CountdownPresentation {
         if reading.days <= 0 {
-            let phrase = L10n.countUpPhraseToday(name, locale: locale)
+            let phrase = L10n.countUpPhraseToday(locale: locale)
             let today = L10n.todayCompact(locale)
             return CountdownPresentation(
                 kicker: today,

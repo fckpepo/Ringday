@@ -44,6 +44,15 @@ final class BrandContrastTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(contrast(Brand.coralOnDark, Brand.darkBackground), largeAA)
     }
 
+    func testEverySelectablePaletteFillMeetsBodyAAWithItsForeground() {
+        for palette in EventPalette.all {
+            for hex in [palette.hex, palette.secondaryHex] {
+                let ratio = contrast(Brand.white, BrandColor(hexString: hex))
+                XCTAssertGreaterThanOrEqual(ratio, bodyAA, "\(palette.id) \(hex) \(ratio)")
+            }
+        }
+    }
+
     func testPaletteFillsForCoralAndBlueClearWhiteText() {
         let coral = EventPalette.named(EventPalette.defaultID)
         let blue = EventPalette.named("lagoon")

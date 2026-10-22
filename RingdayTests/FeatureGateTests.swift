@@ -129,7 +129,7 @@ final class FeatureGateTests: XCTestCase {
         XCTAssertEqual(L10n.countUpUnit(1, locale: pt), "dia")
         XCTAssertEqual(L10n.countUpUnit(2, locale: pt), "dias")
         XCTAssertEqual(L10n.countUpPhrase(3, name: "sem fumar", locale: pt), "3 dias sem fumar")
-        XCTAssertEqual(L10n.countUpPhraseToday("sem fumar", locale: pt), "Hoje sem fumar")
+        XCTAssertEqual(L10n.countUpPhraseToday(locale: pt), "Começa hoje")
         XCTAssertEqual(L10n.countUpYearPhrase(1, name: "sem fumar", locale: pt), "1 ano sem fumar")
         XCTAssertEqual(L10n.countUpYearPhrase(2, name: "sem fumar", locale: pt), "2 anos sem fumar")
         XCTAssertEqual(L10n.countUpNotification(7, name: "sem fumar", locale: pt), "7 dias sem fumar.")
@@ -301,6 +301,16 @@ final class FeatureGateTests: XCTestCase {
         let english = Locale(identifier: "en")
         XCTAssertEqual(L10n.countUpPhrase(7, name: "Smoke-free", locale: english), "7 days smoke-free")
         XCTAssertEqual(L10n.countUpPhrase(1, name: "NASA", locale: english), "1 day NASA")
+        XCTAssertEqual(L10n.countUpPhraseToday(locale: english), "Starts today")
+        XCTAssertEqual(L10n.countUpPhraseToday(locale: Locale(identifier: "de")), "Ab heute")
+        XCTAssertEqual(L10n.countUpPhraseToday(locale: Locale(identifier: "es")), "Empieza hoy")
+        XCTAssertEqual(L10n.countUpPhraseToday(locale: Locale(identifier: "fr")), "Commence aujourd’hui")
+        XCTAssertEqual(L10n.countUpPhraseToday(locale: Locale(identifier: "ja")), "今日から")
+        XCTAssertEqual(L10n.countUpPhraseToday(locale: Locale(identifier: "zh-Hans")), "今天开始")
+        let portuguese = Locale(identifier: "pt-BR")
+        XCTAssertEqual(L10n.t("editor.title.new.countUp", "Nova contagem crescente", locale: portuguese), "Nova contagem crescente")
+        XCTAssertEqual(L10n.t("editor.title.new.countUp", "Nova contagem crescente", locale: english), "New count-up")
+        XCTAssertEqual(L10n.t("editor.title.edit.countUp", "Editar contagem crescente", locale: Locale(identifier: "de")), "Aufwärtszählung bearbeiten")
     }
 
     func testSmokeFreeSuggestionStartsTodayAsCountUp() {

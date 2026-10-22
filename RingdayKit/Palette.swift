@@ -19,9 +19,10 @@ public struct EventPalette: Identifiable, Equatable, Sendable {
         EventPalette(id: "lagoon", hex: Brand.blue.hex, secondaryHex: Brand.navy.hex),
         EventPalette(id: "cyan", hex: Brand.cyanFill.hex, secondaryHex: Brand.cyanDepth.hex),
         EventPalette(id: "navy", hex: Brand.navy.hex, secondaryHex: Brand.deepNavy.hex),
-        EventPalette(id: "sunset", hex: "FF5A45", secondaryHex: "C73E6A"),
-        EventPalette(id: "bloom", hex: "FF4D8D", secondaryHex: "C73478"),
-        EventPalette(id: "amber", hex: "F0A202", secondaryHex: "E05D1A"),
+        // Darkened until white text clears WCAG AA 4.5:1 on both stops.
+        EventPalette(id: "sunset", hex: "CF4837", secondaryHex: "C73E6A"),
+        EventPalette(id: "bloom", hex: "D03E73", secondaryHex: "C73478"),
+        EventPalette(id: "amber", hex: "A06C00", secondaryHex: "C75216"),
         EventPalette(id: "violet", hex: "7C5CBF", secondaryHex: "4C348A"),
         EventPalette(id: "ink", hex: "3D405B", secondaryHex: "1F2233")
     ]

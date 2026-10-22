@@ -2445,6 +2445,100 @@
         }
       }
     },
+    "editor.title.edit.countUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar contagem crescente"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit count-up"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar cuenta adelante"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "编辑正计时"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カウントアップを編集"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufwärtszählung bearbeiten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier le compte croissant"
+          }
+        }
+      }
+    },
+    "editor.title.new.countUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nova contagem crescente"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New count-up"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nueva cuenta adelante"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建正计时"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新しいカウントアップ"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Aufwärtszählung"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau compte croissant"
+          }
+        }
+      }
+    },
     "editor.title.edit": {
       "extractionState": "manual",
       "localizations": {
@@ -11522,43 +11616,43 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoje %@"
+            "value": "Começa hoje"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Today %@"
+            "value": "Starts today"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoy %@"
+            "value": "Empieza hoy"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "今天%@"
+            "value": "今天开始"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今日は%@"
+            "value": "今日から"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heute %@"
+            "value": "Ab heute"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aujourd’hui %@"
+            "value": "Commence aujourd’hui"
           }
         }
       }
