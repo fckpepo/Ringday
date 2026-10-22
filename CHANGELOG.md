@@ -2,6 +2,12 @@
 
 O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e o versionamento segue [SemVer](https://semver.org/lang/pt-BR/).
 
+## [0.6.1] - 2026-10-22
+
+### Alterado
+
+- O selo da celebração fica igual ao da galeria: círculo sólido coral na contagem crescente e azul na regressiva e nas gerais, com o símbolo branco. A galeria, a celebração e o Apple Watch usam o mesmo selo.
+
 ## [0.6.0] - 2026-10-22
 
 ### Adicionado

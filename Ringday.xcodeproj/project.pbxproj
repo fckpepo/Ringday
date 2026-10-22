@@ -74,6 +74,7 @@
 		C6D6D4C6024A9A03D6EA0C67 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72A272821C81157D4A09AC86 /* WidgetSnapshot.swift */; };
 		C715DC7E758A29A1297BFAFE /* ShareCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E1E60877C7081A56703BC9C /* ShareCardView.swift */; };
 		C7FE2290AACA69FC50BBC3A1 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17717240A63CBA6474847B03 /* OnboardingView.swift */; };
+		CB6E53D08F29E9B8737F05D5 /* AchievementBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB4F01BAE23E2F3E5B02D650 /* AchievementBadge.swift */; };
 		D42D154672C794E11F09DA54 /* PhotoStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7B786A18103815D5C3CE2A9 /* PhotoStore.swift */; };
 		D51285F38401DEA06AB536EB /* CountdownWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38462D41048CC8472BEADC05 /* CountdownWidget.swift */; };
 		D74759F055FAE22F7B7E5967 /* CountdownFace.swift in Sources */ = {isa = PBXBuildFile; fileRef = D08AB0DC17FD3974C3729313 /* CountdownFace.swift */; };
@@ -249,6 +250,7 @@
 		B8903B4E84C1903FB2D93235 /* WatchGalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchGalleryView.swift; sourceTree = "<group>"; };
 		B9306975552E9E0D3DE60500 /* PhoneSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneSync.swift; sourceTree = "<group>"; };
 		BACBFC25F12E991A4004F00F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BB4F01BAE23E2F3E5B02D650 /* AchievementBadge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AchievementBadge.swift; sourceTree = "<group>"; };
 		BCA07B847972CA9FFA8D2038 /* ComplicationWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComplicationWidget.swift; sourceTree = "<group>"; };
 		BD78653E317DF40A68EACB03 /* CHANGELOG.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CHANGELOG.md; sourceTree = "<group>"; };
 		C3B6C2C3CBEFF4587E0B61B4 /* Suggestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Suggestions.swift; sourceTree = "<group>"; };
@@ -339,6 +341,7 @@
 		65DCEC1DB097EA2D5F5A7D09 /* RingdayKit */ = {
 			isa = PBXGroup;
 			children = (
+				BB4F01BAE23E2F3E5B02D650 /* AchievementBadge.swift */,
 				A8FFEE40B218430A50782DE8 /* Achievements.swift */,
 				9D3341F71C01EBABAC58B265 /* ActivityAttributes.swift */,
 				0216275DAAD5B9CF4F345838 /* ActivityFace.swift */,
@@ -819,6 +822,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CB6E53D08F29E9B8737F05D5 /* AchievementBadge.swift in Sources */,
 				EA629B931EB6B008B38A0A52 /* Achievements.swift in Sources */,
 				2050574672A90D346EF1D7F7 /* ActivityAttributes.swift in Sources */,
 				9C13BAABDB1A03721AF2859A /* ActivityFace.swift in Sources */,
@@ -1143,7 +1147,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 0.6.1;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -1236,7 +1240,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 0.6.0;
+				MARKETING_VERSION = 0.6.1;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

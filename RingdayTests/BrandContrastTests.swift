@@ -76,6 +76,17 @@ final class BrandContrastTests: XCTestCase {
         XCTAssertEqual(CountdownFaceModel.countUpSample().paletteID, "coral")
     }
 
+    func testEarnedBadgeFillStaysOnAccessibleColors() {
+        let countUp = "countup.AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE.day.1"
+        let countdown = "countdown.AAAAAAAA-BBBB-CCCC-DDDD-EEEEEEEEEEEE.remaining.0"
+        XCTAssertEqual(AchievementBadge.fill(for: countUp).hex, Brand.coralFill.hex)
+        XCTAssertEqual(AchievementBadge.fill(for: countdown).hex, Brand.blue.hex)
+        XCTAssertEqual(AchievementBadge.fill(for: "general.streak7").hex, Brand.blue.hex)
+        XCTAssertNotEqual(AchievementBadge.fill(for: countUp).hex, Brand.lightCoral.hex)
+        XCTAssertGreaterThanOrEqual(contrast(Brand.white, AchievementBadge.fill(for: countUp)), bodyAA)
+        XCTAssertGreaterThanOrEqual(contrast(Brand.white, AchievementBadge.fill(for: countdown)), bodyAA)
+    }
+
     func testNoSelectableSwatchIsGreen() {
         XCTAssertTrue(isGreenish(BrandColor(hex: 0x2F9F6B)))
         XCTAssertTrue(isGreenish(BrandColor(hex: 0x1FA7A0)))

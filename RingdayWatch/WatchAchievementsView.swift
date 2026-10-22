@@ -3,8 +3,8 @@ import RingdayKit
 
 struct WatchAchievementsView: View {
     @Environment(CountdownLibrary.self) private var library
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
+    @ScaledMetric(relativeTo: .caption) private var badgeDiameter: CGFloat = 28
 
     var body: some View {
         let records = library.achievementsForDisplay(recordOpen: false)
@@ -16,13 +16,13 @@ struct WatchAchievementsView: View {
                     .font(.caption)
             } else {
                 ForEach(records) { record in
-                    let accent = L10n.achievementUsesBlue(record.id)
-                        ? Brand.blue.color
-                        : (colorScheme == .dark ? Brand.lightCoral.color : Brand.coralFill.color)
                     HStack(spacing: 8) {
-                        Image(systemName: L10n.achievementSymbol(record.id))
-                            .foregroundStyle(accent)
-                            .accessibilityHidden(true)
+                        AchievementBadge(
+                            id: record.id,
+                            style: .earned,
+                            diameter: badgeDiameter,
+                            symbolFont: .caption
+                        )
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L10n.achievementTitle(record.id))
                                 .font(.caption.weight(.semibold))

@@ -72,35 +72,17 @@ struct AchievementsView: View {
         let locked = !AchievementID.isFree(id) && !entitlements.hasAccess
         let filled = earned && !locked
         let title = L10n.achievementTitle(id)
-        let accent = L10n.achievementUsesBlue(id) ? Brand.blue.color : Brand.coralFill.color
+        let style: AchievementBadge.Style = locked ? .locked : (filled ? .earned : .pending)
         return Button {
             if locked { paywall = .achievements }
         } label: {
             VStack(spacing: 8) {
-                ZStack {
-                    if filled {
-                        Circle()
-                            .fill(accent)
-                    } else {
-                        Circle()
-                            .strokeBorder(Color.secondary, lineWidth: contrast == .increased ? 2.5 : 2)
-                    }
-                    Image(systemName: L10n.achievementSymbol(id))
-                        .font(.title2)
-                        .foregroundStyle(filled ? Color.white : Color.secondary)
-                        .accessibilityHidden(true)
-                }
-                .frame(width: badgeDiameter, height: badgeDiameter)
-                .overlay(alignment: .bottomTrailing) {
-                    if locked {
-                        Image(systemName: "lock.fill")
-                            .font(.caption.weight(.bold))
-                            .foregroundStyle(Brand.blue.color)
-                            .padding(5)
-                            .background(Circle().fill(Color(.systemBackground)))
-                            .accessibilityHidden(true)
-                    }
-                }
+                AchievementBadge(
+                    id: id,
+                    style: style,
+                    diameter: badgeDiameter,
+                    outlineWidth: contrast == .increased ? 2.5 : 2
+                )
                 Text(title)
                     .font(.caption.weight(filled ? .bold : .regular))
                     .multilineTextAlignment(.center)
@@ -135,7 +117,7 @@ struct AchievementCelebration: View {
     var onDismiss: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
+    @ScaledMetric(relativeTo: .largeTitle) private var badgeDiameter: CGFloat = 96
     @State private var shown = false
 
     var body: some View {
@@ -147,15 +129,12 @@ struct AchievementCelebration: View {
                 Text(L10n.achievementCelebrate)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
-                ZStack {
-                    Circle()
-                        .fill(accent.opacity(0.18))
-                        .frame(width: 96, height: 96)
-                    Image(systemName: L10n.achievementSymbol(id))
-                        .font(.largeTitle)
-                        .foregroundStyle(accent)
-                        .accessibilityHidden(true)
-                }
+                AchievementBadge(
+                    id: id,
+                    style: .earned,
+                    diameter: badgeDiameter,
+                    symbolFont: .largeTitle
+                )
                 Text(L10n.achievementTitle(id))
                     .font(.title2.weight(.bold))
                     .multilineTextAlignment(.center)
@@ -194,10 +173,5 @@ struct AchievementCelebration: View {
                 withAnimation(.spring(duration: 0.4, bounce: 0.25)) { shown = true }
             }
         }
-    }
-
-    private var accent: Color {
-        if L10n.achievementUsesBlue(id) { return Brand.blue.color }
-        return colorScheme == .dark ? Brand.lightCoral.color : Brand.coralFill.color
     }
 }
