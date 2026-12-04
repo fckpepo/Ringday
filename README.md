@@ -117,3 +117,7 @@ Para instalar num aparelho com assinatura ad hoc:
 Sem assinatura (`CODE_SIGNING_ALLOWED=NO`), o simulador às vezes não entrega a pasta do App Group. Nesse caso o app avisa e usa um armazenamento só em memória. O widget deixa de ver os dados até a assinatura liberar o grupo.
 
 As contas de data usam o calendário do aparelho. Um dia é a distância entre meias-noites, não 86400 segundos, então a virada do horário de verão não come nem inventa um dia.
+
+## Licença
+
+Licenciado sob a GNU AGPL-3.0 — veja LICENSE.
